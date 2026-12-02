@@ -27,7 +27,7 @@
           }
         }
       }
-    }
+    };
   </script>
   <style>
     body {
@@ -36,7 +36,6 @@
       color: #0f172a;
       -webkit-tap-highlight-color: transparent;
     }
-    /* Custom scrollbar for clean tables */
     ::-webkit-scrollbar {
       width: 6px;
       height: 6px;
@@ -60,9 +59,7 @@
 
   <!-- Custom Modal Container -->
   <div id="modal-backdrop" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-40 hidden items-center justify-center p-4">
-    <div id="modal-content" class="bg-white rounded-2xl shadow-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto p-6 relative">
-      <!-- Dynamic Modal Content -->
-    </div>
+    <div id="modal-content" class="bg-white rounded-2xl shadow-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto p-6 relative"></div>
   </div>
 
   <!-- Top Navigation Bar -->
@@ -82,10 +79,10 @@
 
       <!-- Role Switcher Pills -->
       <div class="flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200">
-        <button id="btn-mode-instructor" onclick="switchMode('instructor')" class="px-3 sm:px-4 py-1.5 rounded-lg text-sm font-semibold transition-all bg-white text-brand-700 shadow-sm">
+        <button id="btn-mode-instructor" type="button" onclick="switchMode('instructor')" class="px-3 sm:px-4 py-1.5 rounded-lg text-sm font-semibold transition-all bg-white text-brand-700 shadow-sm">
           ממשק מדריך
         </button>
-        <button id="btn-mode-manager" onclick="switchMode('manager')" class="px-3 sm:px-4 py-1.5 rounded-lg text-sm font-semibold transition-all text-slate-600 hover:text-slate-900">
+        <button id="btn-mode-manager" type="button" onclick="switchMode('manager')" class="px-3 sm:px-4 py-1.5 rounded-lg text-sm font-semibold transition-all text-slate-600 hover:text-slate-900">
           ניהול ובקרה
         </button>
       </div>
@@ -111,21 +108,20 @@
     </div>
   </footer>
 
-  <!-- Application Logic & Storage -->
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-    import { getFirestore, doc, setDoc, deleteDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
-
+  <!-- Application Logic & Local Storage Persistence -->
+  <script>
     // =========================================================================
     // 1. STATE & DEFAULT SEED DATA
     // =========================================================================
+    const STORAGE_KEY = 'kaytana_clock_system_v2';
+
     const DEFAULT_SETTINGS = {
+      id: 'config',
       managerPin: '1234',
-      breakThresholdHours: 6, // מעל 6 שעות עבודה
-      breakDeductionMinutes: 45, // ניכוי 45 דקות (לפי חוק עבודת הנוער: 45 דק' מהן 30 רצופות)
-      maxDailyHours: 8, // מקסימום 8 שעות ביום לקטינים
-      maxWeeklyHours: 40 // מקסימום 40 שעות בשבוע לקטינים
+      breakThresholdHours: 6,
+      breakDeductionMinutes: 45,
+      maxDailyHours: 8,
+      maxWeeklyHours: 40
     };
 
     const SEED_LOCATIONS = [
@@ -142,21 +138,27 @@
       { id: 'inst-4', name: 'איתי מזרחי', idNumber: '217891234', pin: '4444', age: 16, phone: '053-4567890', hourlyWage: 34.32 }
     ];
 
+    function getLocalDateString(ts = Date.now()) {
+      const d = new Date(ts);
+      const yyyy = d.getFullYear();
+      const mm = String(d.getMonth() + 1).padStart(2, '0');
+      const dd = String(d.getDate()).padStart(2, '0');
+      return `${yyyy}-${mm}-${dd}`;
+    }
+
     function generateSeedShifts() {
       const now = new Date();
-      const yyyy = now.getFullYear();
-      const mm = String(now.getMonth() + 1).padStart(2, '0');
-      const ddToday = String(now.getDate()).padStart(2, '0');
       const yesterday = new Date(now);
       yesterday.setDate(now.getDate() - 1);
-      const ddYest = String(yesterday.getDate()).padStart(2, '0');
-      const mmYest = String(yesterday.getMonth() + 1).padStart(2, '0');
 
-      const yestStart = new Date(`${yyyy}-${mmYest}-${ddYest}T08:00:00`).getTime();
-      const yestEnd = new Date(`${yyyy}-${mmYest}-${ddYest}T15:15:00`).getTime();
+      const yestDateStr = getLocalDateString(yesterday.getTime());
+      const todayDateStr = getLocalDateString(now.getTime());
 
-      const yestLongStart = new Date(`${yyyy}-${mmYest}-${ddYest}T07:45:00`).getTime();
-      const yestLongEnd = new Date(`${yyyy}-${mmYest}-${ddYest}T16:30:00`).getTime();
+      const yestStart = new Date(`${yestDateStr}T08:00:00`).getTime();
+      const yestEnd = new Date(`${yestDateStr}T15:15:00`).getTime();
+
+      const yestLongStart = new Date(`${yestDateStr}T07:45:00`).getTime();
+      const yestLongEnd = new Date(`${yestDateStr}T16:30:00`).getTime();
 
       const todayActiveStart = Date.now() - (2 * 3600 * 1000 + 18 * 60 * 1000);
 
@@ -165,7 +167,7 @@
           id: 'shift-seed-1',
           instructorId: 'inst-1',
           locationId: 'loc-rehovot',
-          date: `${yyyy}-${mmYest}-${ddYest}`,
+          date: yestDateStr,
           clockIn: yestStart,
           clockOut: yestEnd,
           gpsVerifiedIn: true,
@@ -178,7 +180,7 @@
           id: 'shift-seed-2',
           instructorId: 'inst-2',
           locationId: 'loc-tlv',
-          date: `${yyyy}-${mmYest}-${ddYest}`,
+          date: yestDateStr,
           clockIn: yestLongStart,
           clockOut: yestLongEnd,
           gpsVerifiedIn: true,
@@ -191,7 +193,7 @@
           id: 'shift-seed-3',
           instructorId: 'inst-3',
           locationId: 'loc-holon',
-          date: `${yyyy}-${mm}-${ddToday}`,
+          date: todayDateStr,
           clockIn: todayActiveStart,
           clockOut: null,
           gpsVerifiedIn: true,
@@ -203,15 +205,14 @@
       ];
     }
 
-    // Global App State
     const state = {
-      mode: 'instructor', // 'instructor' | 'manager'
+      mode: 'instructor',
       managerAuthenticated: false,
-      managerTab: 'overview', // 'overview' | 'logs' | 'locations' | 'instructors' | 'settings'
+      managerTab: 'overview',
       currentInstructor: null,
       selectedLocationId: '',
       gps: {
-        status: 'idle', // 'idle' | 'loading' | 'success' | 'error'
+        status: 'idle',
         lat: null,
         lng: null,
         accuracy: null,
@@ -221,185 +222,113 @@
         demoBypass: false
       },
       filters: {
-        month: new Date().toISOString().slice(0, 7),
+        month: getLocalDateString().slice(0, 7),
         locationId: 'all',
         instructorId: 'all'
       },
       settings: { ...DEFAULT_SETTINGS },
       locations: [],
       instructors: [],
-      shifts: [],
-      useFirebase: false,
-      db: null,
-      appId: 'default-camp-app',
-      userId: null
+      shifts: []
     };
 
     // =========================================================================
-    // 2. PERSISTENCE ENGINE (FIRESTORE + SAFE IN-MEMORY FALLBACK)
+    // 2. PERSISTENCE ENGINE (LOCALSTORAGE + SAFE MEMORY FALLBACK)
     // =========================================================================
-    function loadFallbackState() {
-      state.locations = [...SEED_LOCATIONS];
-      state.instructors = [...SEED_INSTRUCTORS];
-      state.shifts = generateSeedShifts();
-      state.settings = { ...DEFAULT_SETTINGS };
+    function persistToStorage() {
+      try {
+        const payload = {
+          settings: state.settings,
+          locations: state.locations,
+          instructors: state.instructors,
+          shifts: state.shifts
+        };
+        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+        updateSyncStatus(true, 'נשמר בדפדפן בזמן אמת');
+      } catch (err) {
+        console.warn('LocalStorage write blocked, keeping state in memory:', err);
+        updateSyncStatus(false, 'מצב זיכרון פעיל');
+      }
     }
 
-    async function initStorage() {
-      // Immediately boot UI with initial data so it never stalls on loading
-      loadFallbackState();
-      if (state.locations.length > 0 && !state.selectedLocationId) {
-        state.selectedLocationId = state.locations[0].id;
-      }
-      render();
-
+    function loadFromStorage() {
+      let loaded = false;
       try {
-        if (typeof __firebase_config !== 'undefined' && __firebase_config) {
-          const firebaseConfig = JSON.parse(__firebase_config);
-          if (firebaseConfig && firebaseConfig.apiKey) {
-            const app = initializeApp(firebaseConfig);
-            const auth = getAuth(app);
-            const db = getFirestore(app);
-            state.appId = typeof __app_id !== 'undefined' ? __app_id : 'camp-attendance-app';
-
-            if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-              await signInWithCustomToken(auth, __initial_auth_token);
-            } else {
-              await signInAnonymously(auth);
-            }
-
-            state.userId = auth.currentUser?.uid;
-            if (state.userId) {
-              state.db = db;
-              state.useFirebase = true;
-              updateSyncIndicator(true, 'מסונכרן לענן בזמן אמת');
-              await setupFirestoreListeners();
-              return;
-            }
+        const raw = window.localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed.settings && typeof parsed.settings === 'object') {
+            state.settings = { ...DEFAULT_SETTINGS, ...parsed.settings };
           }
+          if (Array.isArray(parsed.locations)) {
+            state.locations = parsed.locations;
+          }
+          if (Array.isArray(parsed.instructors)) {
+            state.instructors = parsed.instructors;
+          }
+          if (Array.isArray(parsed.shifts)) {
+            state.shifts = parsed.shifts;
+          }
+          loaded = true;
         }
       } catch (err) {
-        console.warn('Firestore initialization unavailable, running in local mode:', err);
+        console.warn('LocalStorage read error, falling back to defaults:', err);
       }
 
-      state.useFirebase = false;
-      updateSyncIndicator(false, 'מצב עבודה פעיל (מוכן לשימוש)');
+      if (!loaded) {
+        state.settings = { ...DEFAULT_SETTINGS };
+        state.locations = [...SEED_LOCATIONS];
+        state.instructors = [...SEED_INSTRUCTORS];
+        state.shifts = generateSeedShifts();
+        persistToStorage();
+      } else {
+        if (!state.locations.length) state.locations = [...SEED_LOCATIONS];
+        if (!state.instructors.length) state.instructors = [...SEED_INSTRUCTORS];
+        if (!state.shifts.length) state.shifts = generateSeedShifts();
+      }
+
+      if (!state.selectedLocationId && state.locations.length > 0) {
+        state.selectedLocationId = state.locations[0].id;
+      }
+
+      updateSyncStatus(true, 'נשמר בדפדפן בזמן אמת');
       render();
     }
 
-    function updateSyncIndicator(isCloud, text) {
+    function updateSyncStatus(isOk, text) {
       const dot = document.getElementById('sync-status-dot');
       const label = document.getElementById('sync-status-text');
       if (dot && label) {
-        dot.className = `w-2 h-2 rounded-full ${isCloud ? 'bg-emerald-500' : 'bg-amber-500'}`;
+        dot.className = `w-2 h-2 rounded-full ${isOk ? 'bg-emerald-500' : 'bg-amber-500'}`;
         label.textContent = text;
       }
     }
 
-    async function setupFirestoreListeners() {
-      if (!state.useFirebase || !state.db || !state.userId) return;
-
-      const baseCol = (colName) => collection(state.db, 'artifacts', state.appId, 'public', 'data', colName);
-      let initialLoads = { locations: false, instructors: false, shifts: false, settings: false };
-
-      const checkSeedNeeded = async () => {
-        if (initialLoads.locations && initialLoads.instructors && initialLoads.shifts && initialLoads.settings) {
-          if (state.locations.length === 0) {
-            for (const loc of SEED_LOCATIONS) {
-              await saveRecord('locations', loc);
-            }
-          }
-          if (state.instructors.length === 0) {
-            for (const inst of SEED_INSTRUCTORS) {
-              await saveRecord('instructors', inst);
-            }
-          }
-          if (state.shifts.length === 0 && state.locations.length > 0) {
-            for (const sh of generateSeedShifts()) {
-              await saveRecord('shifts', sh);
-            }
-          }
-          if (!state.selectedLocationId && state.locations.length > 0) {
-            state.selectedLocationId = state.locations[0].id;
-          }
-          render();
-        }
-      };
-
-      onSnapshot(baseCol('locations'), (snap) => {
-        if (!snap.empty || initialLoads.locations) {
-          state.locations = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-        }
-        if (!state.selectedLocationId && state.locations.length > 0) {
-          state.selectedLocationId = state.locations[0].id;
-        }
-        initialLoads.locations = true;
-        checkSeedNeeded();
-        if (initialLoads.settings) render();
-      }, (err) => console.error('Locations listener error:', err));
-
-      onSnapshot(baseCol('instructors'), (snap) => {
-        if (!snap.empty || initialLoads.instructors) {
-          state.instructors = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-        }
-        initialLoads.instructors = true;
-        checkSeedNeeded();
-        if (initialLoads.settings) render();
-      }, (err) => console.error('Instructors listener error:', err));
-
-      onSnapshot(baseCol('shifts'), (snap) => {
-        if (!snap.empty || initialLoads.shifts) {
-          state.shifts = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-        }
-        initialLoads.shifts = true;
-        checkSeedNeeded();
-        if (initialLoads.settings) render();
-      }, (err) => console.error('Shifts listener error:', err));
-
-      onSnapshot(baseCol('settings'), (snap) => {
-        const cfgDoc = snap.docs.find(d => d.id === 'config');
-        if (cfgDoc) {
-          state.settings = { ...DEFAULT_SETTINGS, ...cfgDoc.data() };
-        }
-        initialLoads.settings = true;
-        checkSeedNeeded();
-        render();
-      }, (err) => console.error('Settings listener error:', err));
-    }
-
-    async function saveRecord(collectionName, item) {
-      // Optimistically update local state immediately so UI never stalls
+    function saveRecord(collectionName, item) {
       if (collectionName === 'settings') {
-        state.settings = { ...state.settings, ...item };
-      } else {
+        state.settings = { ...DEFAULT_SETTINGS, ...state.settings, ...item };
+      } else if (Array.isArray(state[collectionName])) {
         const idx = state[collectionName].findIndex(x => x.id === item.id);
-        if (idx >= 0) state[collectionName][idx] = item;
-        else state[collectionName].push(item);
-      }
-      render();
-
-      if (state.useFirebase && state.db && state.userId) {
-        try {
-          const ref = doc(state.db, 'artifacts', state.appId, 'public', 'data', collectionName, item.id);
-          await setDoc(ref, item, { merge: true });
-        } catch (err) {
-          console.error(`Firestore save error (${collectionName}):`, err);
+        if (idx >= 0) {
+          state[collectionName][idx] = { ...state[collectionName][idx], ...item };
+        } else {
+          state[collectionName].push(item);
+        }
+        // Keep currentInstructor in sync if edited
+        if (collectionName === 'instructors' && state.currentInstructor && state.currentInstructor.id === item.id) {
+          state.currentInstructor = { ...state.currentInstructor, ...item };
         }
       }
+      persistToStorage();
+      render();
     }
 
-    async function removeRecord(collectionName, id) {
-      state[collectionName] = state[collectionName].filter(x => x.id !== id);
-      render();
-
-      if (state.useFirebase && state.db && state.userId) {
-        try {
-          const ref = doc(state.db, 'artifacts', state.appId, 'public', 'data', collectionName, id);
-          await deleteDoc(ref);
-        } catch (err) {
-          console.error(`Firestore delete error (${collectionName}):`, err);
-        }
+    function removeRecord(collectionName, id) {
+      if (Array.isArray(state[collectionName])) {
+        state[collectionName] = state[collectionName].filter(x => x.id !== id);
       }
+      persistToStorage();
+      render();
     }
 
     // =========================================================================
@@ -426,15 +355,16 @@
       const grossHours = grossMs / (1000 * 3600);
 
       let breakMinutes = 0;
-      if (grossHours > state.settings.breakThresholdHours) {
+      if (grossHours > Number(state.settings.breakThresholdHours || 6)) {
         breakMinutes = Number(state.settings.breakDeductionMinutes) || 45;
       }
 
       const netMinutes = Math.max(0, grossMinutes - breakMinutes);
       const netHours = netMinutes / 60;
+      const maxDaily = Number(state.settings.maxDailyHours || 8);
 
-      const isOverDailyLimit = netHours > state.settings.maxDailyHours;
-      const isApproachingLimit = !isOverDailyLimit && netHours >= (state.settings.maxDailyHours - 0.5);
+      const isOverDailyLimit = netHours > maxDaily;
+      const isApproachingLimit = !isOverDailyLimit && netHours >= (maxDaily - 0.5);
 
       return {
         grossMs,
@@ -456,18 +386,19 @@
 
     function formatTime(timestamp) {
       if (!timestamp) return '--:--';
-      const d = new Date(timestamp);
-      return d.toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit' });
+      return new Date(timestamp).toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit' });
     }
 
     function formatDateHebrew(dateStr) {
       if (!dateStr) return '';
-      const [y, m, d] = dateStr.split('-');
-      return `${d}/${m}/${y}`;
+      const parts = dateStr.split('-');
+      if (parts.length !== 3) return dateStr;
+      return `${parts[2]}/${parts[1]}/${parts[0]}`;
     }
 
     function showToast(message, type = 'info') {
       const container = document.getElementById('toast-container');
+      if (!container) return;
       const el = document.createElement('div');
       const colors = {
         success: 'bg-emerald-600 text-white',
@@ -554,13 +485,14 @@
     // =========================================================================
     window.handleInstructorLogin = function(e) {
       e.preventDefault();
-      const input = document.getElementById('instructor-login-input').value.trim();
+      const inputEl = document.getElementById('instructor-login-input');
+      const input = inputEl ? inputEl.value.trim() : '';
       if (!input) {
         showToast('אנא הזן מספר תעודת זהות או קוד אישי', 'warning');
         return;
       }
 
-      const found = state.instructors.find(i => i.idNumber === input || i.pin === input);
+      const found = state.instructors.find(i => i.idNumber.trim() === input || i.pin.trim() === input);
       if (!found) {
         showToast('לא נמצא מדריך עם פרטים אלו. פנה לרכז הקייטנה.', 'error');
         return;
@@ -582,7 +514,7 @@
       render();
     };
 
-    window.handleClockIn = async function() {
+    window.handleClockIn = function() {
       const inst = state.currentInstructor;
       const loc = state.locations.find(l => l.id === state.selectedLocationId);
       if (!inst || !loc) return;
@@ -600,7 +532,7 @@
       }
 
       const now = Date.now();
-      const dateStr = new Date(now).toISOString().slice(0, 10);
+      const dateStr = getLocalDateString(now);
       const newShift = {
         id: 'shift-' + now,
         instructorId: inst.id,
@@ -615,12 +547,11 @@
         notes: state.gps.demoBypass ? 'החתמה במצב הדגמה' : ''
       };
 
-      await saveRecord('shifts', newShift);
+      saveRecord('shifts', newShift);
       showToast(`החתמת כניסה נרשמה בהצלחה במוקד ${loc.name}!`, 'success');
-      render();
     };
 
-    window.handleClockOut = async function() {
+    window.handleClockOut = function() {
       const inst = state.currentInstructor;
       if (!inst) return;
 
@@ -644,32 +575,34 @@
         distanceOut: state.gps.demoBypass ? 0 : (state.gps.distance ?? 0)
       };
 
-      await saveRecord('shifts', updatedShift);
+      saveRecord('shifts', updatedShift);
       showToast('החתמת יציאה נרשמה בהצלחה! המשך יום נעים.', 'success');
-      render();
     };
 
     // =========================================================================
-    // 6. MANAGER ACTIONS (AUTH, CRUD, SETTINGS, CSV EXPORT)
+    // 6. MANAGER ACTIONS (AUTH, CRUD, CSV EXPORT)
     // =========================================================================
     window.switchMode = function(newMode) {
       state.mode = newMode;
       const btnInst = document.getElementById('btn-mode-instructor');
       const btnMgr = document.getElementById('btn-mode-manager');
-      if (newMode === 'instructor') {
-        btnInst.className = 'px-3 sm:px-4 py-1.5 rounded-lg text-sm font-semibold transition-all bg-white text-brand-700 shadow-sm';
-        btnMgr.className = 'px-3 sm:px-4 py-1.5 rounded-lg text-sm font-semibold transition-all text-slate-600 hover:text-slate-900';
-      } else {
-        btnMgr.className = 'px-3 sm:px-4 py-1.5 rounded-lg text-sm font-semibold transition-all bg-white text-brand-700 shadow-sm';
-        btnInst.className = 'px-3 sm:px-4 py-1.5 rounded-lg text-sm font-semibold transition-all text-slate-600 hover:text-slate-900';
+      if (btnInst && btnMgr) {
+        if (newMode === 'instructor') {
+          btnInst.className = 'px-3 sm:px-4 py-1.5 rounded-lg text-sm font-semibold transition-all bg-white text-brand-700 shadow-sm';
+          btnMgr.className = 'px-3 sm:px-4 py-1.5 rounded-lg text-sm font-semibold transition-all text-slate-600 hover:text-slate-900';
+        } else {
+          btnMgr.className = 'px-3 sm:px-4 py-1.5 rounded-lg text-sm font-semibold transition-all bg-white text-brand-700 shadow-sm';
+          btnInst.className = 'px-3 sm:px-4 py-1.5 rounded-lg text-sm font-semibold transition-all text-slate-600 hover:text-slate-900';
+        }
       }
       render();
     };
 
     window.handleManagerLogin = function(e) {
       e.preventDefault();
-      const pin = document.getElementById('manager-pin-input').value.trim();
-      if (pin === String(state.settings.managerPin)) {
+      const pinEl = document.getElementById('manager-pin-input');
+      const pin = pinEl ? pinEl.value.trim() : '';
+      if (pin === String(state.settings.managerPin).trim()) {
         state.managerAuthenticated = true;
         showToast('התחברת לממשק הניהול בהצלחה', 'success');
         render();
@@ -678,9 +611,8 @@
       }
     };
 
-    window.handleManagerLogout = function() {
+    window.logoutManager = function() {
       state.managerAuthenticated = false;
-      showToast('ממשק הניהול ננעל', 'info');
       render();
     };
 
@@ -694,28 +626,29 @@
       render();
     };
 
-    // Modal Helpers
     window.closeModal = function() {
       const backdrop = document.getElementById('modal-backdrop');
-      backdrop.classList.add('hidden');
-      backdrop.classList.remove('flex');
+      if (backdrop) {
+        backdrop.classList.add('hidden');
+        backdrop.classList.remove('flex');
+      }
     };
 
     function openModal(html) {
       const backdrop = document.getElementById('modal-backdrop');
       const content = document.getElementById('modal-content');
+      if (!backdrop || !content) return;
       content.innerHTML = html;
       backdrop.classList.remove('hidden');
       backdrop.classList.add('flex');
     }
 
-    // Location Modal (Add / Edit)
     window.openLocationModal = function(locId = null) {
       const loc = locId ? state.locations.find(l => l.id === locId) : { name: '', city: '', lat: 31.8928, lng: 34.8113, radius: 200 };
       openModal(`
         <div class="flex items-center justify-between mb-4 border-b border-slate-100 pb-3">
           <h3 class="text-lg font-bold text-slate-900">${locId ? 'עריכת מוקד קייטנה' : 'הוספת מוקד קייטנה חדש'}</h3>
-          <button onclick="closeModal()" class="text-slate-400 hover:text-slate-600 p-1">✕</button>
+          <button type="button" onclick="closeModal()" class="text-slate-400 hover:text-slate-600 p-1">✕</button>
         </div>
         <form onsubmit="saveLocationForm(event, '${locId || ''}')" class="space-y-4">
           <div>
@@ -774,7 +707,7 @@
       );
     };
 
-    window.saveLocationForm = async function(e, locId) {
+    window.saveLocationForm = function(e, locId) {
       e.preventDefault();
       const item = {
         id: locId || 'loc-' + Date.now(),
@@ -784,23 +717,22 @@
         lng: parseFloat(document.getElementById('loc-lng').value),
         radius: parseInt(document.getElementById('loc-radius').value, 10)
       };
-      await saveRecord('locations', item);
+      saveRecord('locations', item);
       closeModal();
       showToast('מוקד הקייטנה נשמר בהצלחה', 'success');
     };
 
-    window.deleteLocation = async function(locId) {
-      await removeRecord('locations', locId);
+    window.deleteLocation = function(locId) {
+      removeRecord('locations', locId);
       showToast('המוקד הוסר מהמערכת', 'info');
     };
 
-    // Instructor Modal (Add / Edit)
     window.openInstructorModal = function(instId = null) {
       const inst = instId ? state.instructors.find(i => i.id === instId) : { name: '', idNumber: '', pin: '', age: 16, phone: '', hourlyWage: 34.32 };
       openModal(`
         <div class="flex items-center justify-between mb-4 border-b border-slate-100 pb-3">
-          <h3 class="text-lg font-bold text-slate-900">${instId ? 'עריכת פרטי מדריך' : 'הוספת מדריך חדש'}</h3>
-          <button onclick="closeModal()" class="text-slate-400 hover:text-slate-600 p-1">✕</button>
+          <h3 class="text-lg font-bold text-slate-900">${instId ? 'עריכת פרטי מדריך' : 'הוספת מדריך קטין חדש'}</h3>
+          <button type="button" onclick="closeModal()" class="text-slate-400 hover:text-slate-600 p-1">✕</button>
         </div>
         <form onsubmit="saveInstructorForm(event, '${instId || ''}')" class="space-y-4">
           <div>
@@ -813,18 +745,18 @@
               <input type="text" id="inst-idnum" required value="${inst.idNumber}" placeholder="9 ספרות" class="w-full px-3 py-2 border border-slate-300 rounded-xl focus:ring-2 focus:ring-brand-500 outline-none">
             </div>
             <div>
-              <label class="block text-sm font-medium text-slate-700 mb-1">קוד אישי מקוצר</label>
+              <label class="block text-sm font-medium text-slate-700 mb-1">קוד אישי מקוצר (4 ספרות)</label>
               <input type="text" id="inst-pin" required value="${inst.pin}" placeholder="לדוגמה: 5555" class="w-full px-3 py-2 border border-slate-300 rounded-xl focus:ring-2 focus:ring-brand-500 outline-none">
             </div>
           </div>
           <div class="grid grid-cols-3 gap-3">
             <div>
               <label class="block text-sm font-medium text-slate-700 mb-1">גיל</label>
-              <input type="number" id="inst-age" required min="14" max="99" value="${inst.age}" class="w-full px-3 py-2 border border-slate-300 rounded-xl focus:ring-2 focus:ring-brand-500 outline-none">
+              <input type="number" id="inst-age" required min="14" max="18" value="${inst.age}" class="w-full px-3 py-2 border border-slate-300 rounded-xl focus:ring-2 focus:ring-brand-500 outline-none">
             </div>
             <div>
               <label class="block text-sm font-medium text-slate-700 mb-1">טלפון נייד</label>
-              <input type="tel" id="inst-phone" value="${inst.phone}" placeholder="050-0000000" class="w-full px-3 py-2 border border-slate-300 rounded-xl focus:ring-2 focus:ring-brand-500 outline-none">
+              <input type="tel" id="inst-phone" value="${inst.phone || ''}" placeholder="050-0000000" class="w-full px-3 py-2 border border-slate-300 rounded-xl focus:ring-2 focus:ring-brand-500 outline-none">
             </div>
             <div>
               <label class="block text-sm font-medium text-slate-700 mb-1">שכר שעתי (₪)</label>
@@ -839,43 +771,32 @@
       `);
     };
 
-    window.saveInstructorForm = async function(e, instId) {
+    window.saveInstructorForm = function(e, instId) {
       e.preventDefault();
-      const name = document.getElementById('inst-name').value.trim();
-      const idNumber = document.getElementById('inst-idnum').value.trim();
-      const pin = document.getElementById('inst-pin').value.trim();
-
-      const duplicate = state.instructors.find(i => i.id !== instId && (i.pin === pin || i.idNumber === idNumber));
-      if (duplicate) {
-        showToast(`קיים כבר מדריך (${duplicate.name}) עם תעודת זהות או קוד אישי זהה`, 'error');
-        return;
-      }
-
       const item = {
         id: instId || 'inst-' + Date.now(),
-        name,
-        idNumber,
-        pin,
-        age: parseInt(document.getElementById('inst-age').value, 10) || 16,
+        name: document.getElementById('inst-name').value.trim(),
+        idNumber: document.getElementById('inst-idnum').value.trim(),
+        pin: document.getElementById('inst-pin').value.trim(),
+        age: parseInt(document.getElementById('inst-age').value, 10),
         phone: document.getElementById('inst-phone').value.trim(),
         hourlyWage: parseFloat(document.getElementById('inst-wage').value) || 0
       };
-      await saveRecord('instructors', item);
+      saveRecord('instructors', item);
       closeModal();
       showToast('פרטי המדריך נשמרו בהצלחה', 'success');
     };
 
-    window.deleteInstructor = async function(instId) {
-      await removeRecord('instructors', instId);
+    window.deleteInstructor = function(instId) {
+      removeRecord('instructors', instId);
       showToast('המדריך הוסר מהמערכת', 'info');
     };
 
-    // Shift Manual Add / Edit Modal (Manager Override)
     window.openShiftModal = function(shiftId = null) {
       const sh = shiftId ? state.shifts.find(s => s.id === shiftId) : {
         instructorId: state.instructors[0]?.id || '',
         locationId: state.locations[0]?.id || '',
-        date: new Date().toISOString().slice(0, 10),
+        date: getLocalDateString(),
         clockIn: new Date().setHours(8, 0, 0, 0),
         clockOut: new Date().setHours(14, 0, 0, 0),
         notes: 'הוזן ידנית ע״י מנהל'
@@ -887,7 +808,7 @@
       openModal(`
         <div class="flex items-center justify-between mb-4 border-b border-slate-100 pb-3">
           <h3 class="text-lg font-bold text-slate-900">${shiftId ? 'עריכת רישום נוכחות' : 'הוספת משמרת ידנית'}</h3>
-          <button onclick="closeModal()" class="text-slate-400 hover:text-slate-600 p-1">✕</button>
+          <button type="button" onclick="closeModal()" class="text-slate-400 hover:text-slate-600 p-1">✕</button>
         </div>
         <form onsubmit="saveShiftForm(event, '${shiftId || ''}')" class="space-y-4">
           <div>
@@ -928,7 +849,7 @@
       `);
     };
 
-    window.saveShiftForm = async function(e, shiftId) {
+    window.saveShiftForm = function(e, shiftId) {
       e.preventDefault();
       const dateStr = document.getElementById('sh-date').value;
       const inTime = document.getElementById('sh-in').value;
@@ -956,87 +877,19 @@
         notes: document.getElementById('sh-notes').value.trim()
       };
 
-      await saveRecord('shifts', item);
+      saveRecord('shifts', item);
       closeModal();
       showToast('רישום הנוכחות עודכן בהצלחה', 'success');
     };
 
-    window.deleteShift = async function(shiftId) {
-      await removeRecord('shifts', shiftId);
+    window.deleteShift = function(shiftId) {
+      removeRecord('shifts', shiftId);
       showToast('הרשומה נמחקה', 'info');
     };
 
-    // Change Manager PIN Modal
-    window.openChangePinModal = function() {
-      openModal(`
-        <div class="flex items-center justify-between mb-4 border-b border-slate-100 pb-3">
-          <h3 class="text-lg font-bold text-slate-900">שינוי קוד גישה לממשק בקרה</h3>
-          <button onclick="closeModal()" class="text-slate-400 hover:text-slate-600 p-1">✕</button>
-        </div>
-        <form onsubmit="saveNewPinModal(event)" class="space-y-4">
-          <div>
-            <label class="block text-sm font-medium text-slate-700 mb-1">קוד גישה נוכחי</label>
-            <input type="password" id="modal-old-pin" inputmode="numeric" required placeholder="הזן קוד נוכחי" class="w-full px-3 py-2 border border-slate-300 rounded-xl font-mono text-center text-lg tracking-widest">
-          </div>
-          <div>
-            <label class="block text-sm font-medium text-slate-700 mb-1">קוד גישה חדש (4 ספרות לפחות)</label>
-            <input type="text" id="modal-new-pin" inputmode="numeric" required minlength="4" placeholder="לדוגמה: 8520" class="w-full px-3 py-2 border border-slate-300 rounded-xl font-mono text-center text-lg tracking-widest">
-          </div>
-          <div>
-            <label class="block text-sm font-medium text-slate-700 mb-1">אימות קוד גישה חדש</label>
-            <input type="text" id="modal-confirm-pin" inputmode="numeric" required minlength="4" placeholder="הזן שוב את הקוד החדש" class="w-full px-3 py-2 border border-slate-300 rounded-xl font-mono text-center text-lg tracking-widest">
-          </div>
-          <div class="flex justify-end gap-2 pt-3 border-t border-slate-100">
-            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl text-slate-600 hover:bg-slate-100 font-medium">ביטול</button>
-            <button type="submit" class="px-5 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-semibold shadow-sm">עדכן סיסמה</button>
-          </div>
-        </form>
-      `);
-    };
-
-    window.saveNewPinModal = async function(e) {
+    window.saveSettingsForm = function(e) {
       e.preventDefault();
-      const oldPin = document.getElementById('modal-old-pin').value.trim();
-      const newPin = document.getElementById('modal-new-pin').value.trim();
-      const confirmPin = document.getElementById('modal-confirm-pin').value.trim();
-
-      if (oldPin !== String(state.settings.managerPin)) {
-        showToast('הקוד הנוכחי שהוזן אינו נכון', 'error');
-        return;
-      }
-      if (newPin.length < 4) {
-        showToast('הקוד החדש חייב להכיל לפחות 4 תווים', 'warning');
-        return;
-      }
-      if (newPin !== confirmPin) {
-        showToast('אימות הקוד החדש אינו תואם', 'error');
-        return;
-      }
-
-      const updated = {
-        ...state.settings,
-        id: 'config',
-        managerPin: newPin
-      };
-      await saveRecord('settings', updated);
-      closeModal();
-      showToast(`קוד הגישה לממשק הבקרה עודכן בהצלחה ל-${newPin}!`, 'success');
-    };
-
-    window.saveSettingsForm = async function(e) {
-      e.preventDefault();
-      const newPin = document.getElementById('cfg-pin').value.trim();
-      const confirmPin = document.getElementById('cfg-pin-confirm').value.trim();
-
-      if (!newPin || newPin.length < 4) {
-        showToast('קוד הגישה חייב להכיל לפחות 4 תווים', 'warning');
-        return;
-      }
-      if (newPin !== confirmPin) {
-        showToast('אימות קוד הגישה החדש אינו תואם', 'error');
-        return;
-      }
-
+      const newPin = document.getElementById('cfg-pin').value.trim() || '1234';
       const updated = {
         id: 'config',
         managerPin: newPin,
@@ -1045,8 +898,8 @@
         maxDailyHours: parseFloat(document.getElementById('cfg-maxdaily').value) || 8,
         maxWeeklyHours: parseFloat(document.getElementById('cfg-maxweekly').value) || 40
       };
-      await saveRecord('settings', updated);
-      showToast('הגדרות המערכת וקוד הגישה נשמרו בהצלחה!', 'success');
+      saveRecord('settings', updated);
+      showToast(`הגדרות המערכת נשמרו! קוד הבקרה החדש: ${newPin}`, 'success');
     };
 
     // =========================================================================
@@ -1151,16 +1004,17 @@
     function getFilteredShifts() {
       return state.shifts
         .filter(sh => {
-          if (state.filters.month && !sh.date.startsWith(state.filters.month)) return false;
+          const shDate = sh.date || getLocalDateString(sh.clockIn);
+          if (state.filters.month && shDate && !shDate.startsWith(state.filters.month)) return false;
           if (state.filters.locationId !== 'all' && sh.locationId !== state.filters.locationId) return false;
           if (state.filters.instructorId !== 'all' && sh.instructorId !== state.filters.instructorId) return false;
           return true;
         })
-        .sort((a, b) => b.clockIn - a.clockIn);
+        .sort((a, b) => (b.clockIn || 0) - (a.clockIn || 0));
     }
 
     // =========================================================================
-    // 8. UI RENDERING (INSTRUCTOR VIEW & MANAGER DASHBOARD)
+    // 8. UI RENDERING
     // =========================================================================
     function render() {
       const root = document.getElementById('app-root');
@@ -1173,7 +1027,6 @@
       }
     }
 
-    // --- INSTRUCTOR MODE UI ---
     function renderInstructorMode() {
       if (!state.currentInstructor) {
         return `
@@ -1203,7 +1056,7 @@
               <div class="mt-6 pt-5 border-t border-slate-100">
                 <p class="text-xs font-semibold text-slate-400 text-center mb-2">קודים מהירים לבדיקה (הדגמה):</p>
                 <div class="flex flex-wrap justify-center gap-2">
-                  ${state.instructors.slice(0, 4).map(i => `
+                  ${state.instructors.map(i => `
                     <button type="button" onclick="document.getElementById('instructor-login-input').value='${i.pin}'"
                       class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 px-2.5 py-1 rounded-lg transition">
                       ${i.name.split(' ')[0]} (${i.pin})
@@ -1221,10 +1074,13 @@
       const selectedLoc = state.locations.find(l => l.id === (activeShift ? activeShift.locationId : state.selectedLocationId));
       const canClock = state.gps.inRange || state.gps.demoBypass;
 
-      const currentMonth = new Date().toISOString().slice(0, 7);
+      const currentMonth = getLocalDateString().slice(0, 7);
       const myShifts = state.shifts
-        .filter(s => s.instructorId === inst.id && s.date.startsWith(currentMonth))
-        .sort((a, b) => b.clockIn - a.clockIn);
+        .filter(s => {
+          const shDate = s.date || getLocalDateString(s.clockIn);
+          return s.instructorId === inst.id && shDate.startsWith(currentMonth);
+        })
+        .sort((a, b) => (b.clockIn || 0) - (a.clockIn || 0));
 
       const totalNetMins = myShifts.reduce((acc, s) => acc + (s.clockOut ? calculateShiftMetrics(s).netMinutes : 0), 0);
 
@@ -1240,7 +1096,7 @@
                 <p class="text-xs text-slate-500">ת״ז: ${inst.idNumber} • גיל ${inst.age}</p>
               </div>
             </div>
-            <button onclick="handleInstructorLogout()" class="text-xs font-semibold text-slate-500 hover:text-rose-600 bg-slate-100 hover:bg-rose-50 px-3 py-2 rounded-xl transition">
+            <button type="button" onclick="handleInstructorLogout()" class="text-xs font-semibold text-slate-500 hover:text-rose-600 bg-slate-100 hover:bg-rose-50 px-3 py-2 rounded-xl transition">
               התנתק
             </button>
           </div>
@@ -1314,14 +1170,14 @@
                   ${metrics.isOverDailyLimit ? `<div class="text-xs font-bold text-rose-600">⚠️ שים לב: חרגת מ-${state.settings.maxDailyHours} שעות עבודה יומיות המותרות לנוער!</div>` : ''}
                 </div>
 
-                <button onclick="handleClockOut()" ${!canClock ? 'disabled' : ''}
+                <button type="button" onclick="handleClockOut()" ${!canClock ? 'disabled' : ''}
                   class="w-full py-4 rounded-2xl font-extrabold text-lg text-white shadow-lg transition flex items-center justify-center gap-2
                   ${canClock ? 'bg-rose-600 hover:bg-rose-700 active:scale-[0.99] shadow-rose-500/25' : 'bg-slate-300 cursor-not-allowed'}">
                   <span>החתמת יציאה וסיום משמרת</span>
                 </button>
               `;
             })() : `
-              <button onclick="handleClockIn()" ${!canClock ? 'disabled' : ''}
+              <button type="button" onclick="handleClockIn()" ${!canClock ? 'disabled' : ''}
                 class="w-full py-4 rounded-2xl font-extrabold text-lg text-white shadow-lg transition flex items-center justify-center gap-2
                 ${canClock ? 'bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] shadow-emerald-500/25' : 'bg-slate-300 cursor-not-allowed'}">
                 <span>החתמת כניסה למשמרת</span>
@@ -1367,7 +1223,6 @@
       `;
     }
 
-    // --- MANAGER LOGIN UI ---
     function renderManagerLogin() {
       return `
         <div class="max-w-md mx-auto mt-8">
@@ -1398,7 +1253,6 @@
       `;
     }
 
-    // --- MANAGER DASHBOARD UI ---
     function renderManagerDashboard() {
       const activeShifts = state.shifts.filter(s => !s.clockOut);
       const filteredShifts = getFilteredShifts();
@@ -1407,23 +1261,13 @@
 
       return `
         <div class="space-y-6">
-          <!-- Top Manager Security Action Bar -->
-          <div class="bg-white px-4 py-3 rounded-2xl border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-2">
-            <div class="flex items-center gap-2 text-sm text-slate-700 font-semibold">
-              <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
-              <span>מצב מנהל בקרה מחובר</span>
-            </div>
-            <div class="flex items-center gap-2">
-              <button onclick="openChangePinModal()" class="text-xs font-semibold bg-brand-50 hover:bg-brand-100 text-brand-700 px-3 py-1.5 rounded-xl transition flex items-center gap-1.5">
-                🔑 שנה סיסמת בקרה
-              </button>
-              <button onclick="handleManagerLogout()" class="text-xs font-semibold bg-slate-100 hover:bg-rose-50 text-slate-600 hover:text-rose-600 px-3 py-1.5 rounded-xl transition">
-                🔒 נעל ממשק בקרה
-              </button>
-            </div>
+          <div class="flex items-center justify-between">
+            <h2 class="text-lg font-bold text-slate-800">לוח בקרה וניהול</h2>
+            <button type="button" onclick="logoutManager()" class="text-xs font-semibold text-slate-500 hover:text-rose-600 bg-white border border-slate-200 px-3 py-1.5 rounded-xl transition">
+              נעילת מסך ניהול
+            </button>
           </div>
 
-          <!-- KPI Summary Cards -->
           <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
             <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
               <div class="text-xs font-semibold text-slate-500">מדריכים במשמרת כעת</div>
@@ -1447,7 +1291,6 @@
             </div>
           </div>
 
-          <!-- Sub-Navigation Tabs -->
           <div class="flex overflow-x-auto gap-2 pb-1 border-b border-slate-200">
             ${[
               { id: 'overview', label: 'תמונת מצב חיה' },
@@ -1456,7 +1299,7 @@
               { id: 'instructors', label: 'מדריכים קטינים' },
               { id: 'settings', label: 'חוקי נוער והגדרות' }
             ].map(t => `
-              <button onclick="setManagerTab('${t.id}')"
+              <button type="button" onclick="setManagerTab('${t.id}')"
                 class="px-4 py-2.5 rounded-t-xl text-sm font-bold whitespace-nowrap transition border-b-2
                 ${state.managerTab === t.id ? 'border-brand-600 text-brand-700 bg-white' : 'border-transparent text-slate-500 hover:text-slate-800'}">
                 ${t.label}
@@ -1464,7 +1307,6 @@
             `).join('')}
           </div>
 
-          <!-- Tab Content -->
           <div>
             ${state.managerTab === 'overview' ? renderManagerOverview(activeShifts) :
               state.managerTab === 'logs' ? renderManagerLogs(filteredShifts) :
@@ -1485,7 +1327,7 @@
                 <h3 class="text-lg font-bold text-slate-900">מדריכים שנמצאים במשמרת כעת</h3>
                 <p class="text-xs text-slate-500">מעקב בזמן אמת אחר משך משמרת והתראות לפני חריגה מ-8 שעות</p>
               </div>
-              <button onclick="openShiftModal()" class="text-xs sm:text-sm bg-brand-600 hover:bg-brand-700 text-white font-semibold px-3.5 py-2 rounded-xl shadow-sm transition">
+              <button type="button" onclick="openShiftModal()" class="text-xs sm:text-sm bg-brand-600 hover:bg-brand-700 text-white font-semibold px-3.5 py-2 rounded-xl shadow-sm transition">
                 + החתמה ידנית
               </button>
             </div>
@@ -1513,7 +1355,7 @@
                         ${m.isOverDailyLimit ? `<span class="inline-block mt-1.5 text-[11px] font-bold text-rose-700 bg-rose-100 px-2 py-0.5 rounded-md">⚠️ חריגה ממגבלת ${state.settings.maxDailyHours} שעות!</span>` : ''}
                         ${m.isApproachingLimit ? `<span class="inline-block mt-1.5 text-[11px] font-bold text-amber-800 bg-amber-100 px-2 py-0.5 rounded-md">⏳ מתקרב למגבלת 8 שעות</span>` : ''}
                       </div>
-                      <button onclick="openShiftModal('${sh.id}')" class="text-xs bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 font-semibold px-3 py-2 rounded-xl shadow-sm">
+                      <button type="button" onclick="openShiftModal('${sh.id}')" class="text-xs bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 font-semibold px-3 py-2 rounded-xl shadow-sm">
                         סיים / ערוך
                       </button>
                     </div>
@@ -1553,10 +1395,10 @@
             </div>
 
             <div class="flex items-center gap-2">
-              <button onclick="openShiftModal()" class="px-3.5 py-2.5 rounded-xl border border-slate-300 hover:bg-slate-50 text-slate-700 text-sm font-semibold transition">
+              <button type="button" onclick="openShiftModal()" class="px-3.5 py-2.5 rounded-xl border border-slate-300 hover:bg-slate-50 text-slate-700 text-sm font-semibold transition">
                 + הוסף משמרת
               </button>
-              <button onclick="exportFilteredShiftsToCSV()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold shadow-sm flex items-center gap-2 transition">
+              <button type="button" onclick="exportFilteredShiftsToCSV()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold shadow-sm flex items-center gap-2 transition">
                 <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
                 </svg>
@@ -1610,8 +1452,8 @@
                       </td>
                       <td class="py-3 px-3 whitespace-nowrap">
                         <div class="flex items-center gap-2">
-                          <button onclick="openShiftModal('${sh.id}')" class="text-xs text-brand-600 hover:underline font-semibold">ערוך</button>
-                          <button onclick="deleteShift('${sh.id}')" class="text-xs text-rose-500 hover:underline">מחק</button>
+                          <button type="button" onclick="openShiftModal('${sh.id}')" class="text-xs text-brand-600 hover:underline font-semibold">ערוך</button>
+                          <button type="button" onclick="deleteShift('${sh.id}')" class="text-xs text-rose-500 hover:underline">מחק</button>
                         </div>
                       </td>
                     </tr>
@@ -1632,7 +1474,7 @@
               <h3 class="text-lg font-bold text-slate-900">מוקדי קייטנות וגבולות GPS</h3>
               <p class="text-xs text-slate-500">הגדרת אתרי הפעילות ברחבי הארץ ורדיוס ההחתמה המותר סביב כל אתר</p>
             </div>
-            <button onclick="openLocationModal()" class="bg-brand-600 hover:bg-brand-700 text-white text-sm font-bold px-4 py-2.5 rounded-xl shadow-sm transition">
+            <button type="button" onclick="openLocationModal()" class="bg-brand-600 hover:bg-brand-700 text-white text-sm font-bold px-4 py-2.5 rounded-xl shadow-sm transition">
               + הוסף מוקד חדש
             </button>
           </div>
@@ -1646,11 +1488,11 @@
                     <span class="text-xs text-slate-500">רדיוס: <strong>${loc.radius} מ׳</strong></span>
                   </div>
                   <h4 class="font-bold text-slate-900 text-base mt-2">${loc.name}</h4>
-                  <p class="text-xs text-slate-400 mt-1 font-mono" dir="ltr">${loc.lat.toFixed(5)}, ${loc.lng.toFixed(5)}</p>
+                  <p class="text-xs text-slate-400 mt-1 font-mono" dir="ltr">${Number(loc.lat).toFixed(5)}, ${Number(loc.lng).toFixed(5)}</p>
                 </div>
                 <div class="flex items-center justify-end gap-3 pt-2 border-t border-slate-200/60">
-                  <button onclick="openLocationModal('${loc.id}')" class="text-xs font-semibold text-brand-600 hover:underline">ערוך מוקד</button>
-                  <button onclick="deleteLocation('${loc.id}')" class="text-xs font-semibold text-rose-500 hover:underline">הסר</button>
+                  <button type="button" onclick="openLocationModal('${loc.id}')" class="text-xs font-semibold text-brand-600 hover:underline">ערוך מוקד</button>
+                  <button type="button" onclick="deleteLocation('${loc.id}')" class="text-xs font-semibold text-rose-500 hover:underline">הסר</button>
                 </div>
               </div>
             `).join('')}
@@ -1667,7 +1509,7 @@
               <h3 class="text-lg font-bold text-slate-900">ניהול מדריכים קטינים</h3>
               <p class="text-xs text-slate-500">רשימת המדריכים, קודי גישה אישיים ותעריפי שכר לחישוב אוטומטי</p>
             </div>
-            <button onclick="openInstructorModal()" class="bg-brand-600 hover:bg-brand-700 text-white text-sm font-bold px-4 py-2.5 rounded-xl shadow-sm transition">
+            <button type="button" onclick="openInstructorModal()" class="bg-brand-600 hover:bg-brand-700 text-white text-sm font-bold px-4 py-2.5 rounded-xl shadow-sm transition">
               + הוסף מדריך
             </button>
           </div>
@@ -1696,8 +1538,8 @@
                     <td class="py-3 px-3 font-medium">${inst.hourlyWage ? `₪${inst.hourlyWage}` : '—'}</td>
                     <td class="py-3 px-3">
                       <div class="flex items-center gap-3">
-                        <button onclick="openInstructorModal('${inst.id}')" class="text-xs font-semibold text-brand-600 hover:underline">ערוך</button>
-                        <button onclick="deleteInstructor('${inst.id}')" class="text-xs text-rose-500 hover:underline">מחק</button>
+                        <button type="button" onclick="openInstructorModal('${inst.id}')" class="text-xs font-semibold text-brand-600 hover:underline">ערוך</button>
+                        <button type="button" onclick="deleteInstructor('${inst.id}')" class="text-xs text-rose-500 hover:underline">מחק</button>
                       </div>
                     </td>
                   </tr>
@@ -1713,7 +1555,7 @@
       return `
         <div class="max-w-2xl bg-white rounded-3xl p-6 border border-slate-200 shadow-sm">
           <h3 class="text-lg font-bold text-slate-900 mb-1">הגדרות מערכת וחוק עבודת הנוער</h3>
-          <p class="text-xs text-slate-500 mb-6">התאמת כללי ניכוי ההפסקות האוטומטי, התראות החריגה וקוד הגישה לממשק הבקרה</p>
+          <p class="text-xs text-slate-500 mb-6">התאמת כללי ניכוי ההפסקות האוטומטי והתראות החריגה בהתאם לחוק העסקת בני נוער</p>
 
           <form onsubmit="saveSettingsForm(event)" class="space-y-4">
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -1737,24 +1579,14 @@
               </div>
               <div>
                 <label class="block text-sm font-semibold text-slate-700 mb-1">מקסימום שעות שבועיות מותרות</label>
-                <input type="number" id="cfg-maxweekly" value="${state.settings.maxWeeklyHours}" class="w-full px-3 py-2 border border-slate-300 rounded-xl">
+                <input type="number" step="0.5" id="cfg-maxweekly" value="${state.settings.maxWeeklyHours}" class="w-full px-3 py-2 border border-slate-300 rounded-xl">
                 <p class="text-xs text-slate-400 mt-1">ברירת מחדל בחוק: 40 שעות בשבוע</p>
               </div>
             </div>
 
             <div class="pt-4 border-t border-slate-100">
-              <h4 class="text-sm font-bold text-slate-800 mb-3">אבטחת ממשק ניהול ובקרה</h4>
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label class="block text-sm font-semibold text-slate-700 mb-1">קוד גישה למנהל (PIN)</label>
-                  <input type="text" id="cfg-pin" inputmode="numeric" required minlength="4" value="${state.settings.managerPin}" class="w-full px-3 py-2 border border-slate-300 rounded-xl font-mono font-bold">
-                </div>
-                <div>
-                  <label class="block text-sm font-semibold text-slate-700 mb-1">אימות קוד גישה</label>
-                  <input type="text" id="cfg-pin-confirm" inputmode="numeric" required minlength="4" value="${state.settings.managerPin}" class="w-full px-3 py-2 border border-slate-300 rounded-xl font-mono font-bold">
-                </div>
-              </div>
-              <p class="text-xs text-slate-400 mt-1">הזן קוד בן 4 ספרות לפחות בשני השדות כדי לעדכן את סיסמת הכניסה לבקרה.</p>
+              <label class="block text-sm font-semibold text-slate-700 mb-1">קוד גישה למנהל (PIN)</label>
+              <input type="text" id="cfg-pin" required value="${state.settings.managerPin}" class="w-full sm:w-48 px-3 py-2 border border-slate-300 rounded-xl font-mono font-bold">
             </div>
 
             <div class="pt-4 flex justify-end">
@@ -1767,7 +1599,6 @@
       `;
     }
 
-    // Live Clock Ticker
     setInterval(() => {
       const clockEl = document.getElementById('live-digital-clock');
       if (clockEl) {
@@ -1782,11 +1613,10 @@
       }
     }, 1000);
 
-    // Boot Application immediately
     if (document.readyState === 'loading') {
-      document.addEventListener('DOMContentLoaded', initStorage);
+      document.addEventListener('DOMContentLoaded', loadFromStorage);
     } else {
-      initStorage();
+      loadFromStorage();
     }
   </script>
 </body>
