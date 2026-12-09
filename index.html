@@ -1,0 +1,1593 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ubv - Make yourself | מערכת נוכחות ושכר מדריכים</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Heebo', 'sans-serif'],
+          },
+          colors: {
+            ubvblue: {
+              50: '#f0f9ff',
+              100: '#e0f2fe',
+              200: '#bae6fd',
+              500: '#0ea5e9',
+              600: '#0088cc',
+              700: '#0369a1',
+              800: '#075985',
+              900: '#0c4a6e',
+            },
+            ubvslate: {
+              700: '#3f4f46',
+              800: '#2f3d35',
+              900: '#1e2923',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      font-family: 'Heebo', sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+      -webkit-tap-highlight-color: transparent;
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #f1f5f9; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 flex flex-col gap-2 w-11/12 max-w-md pointer-events-none"></div>
+
+  <!-- Modal Container -->
+  <div id="modal-backdrop" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-40 hidden items-center justify-center p-4">
+    <div id="modal-content" class="bg-white rounded-2xl shadow-2xl w-full max-w-xl max-h-[90vh] overflow-y-auto p-6 relative"></div>
+  </div>
+
+  <!-- Top Navigation Header -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-xs">
+    <div class="max-w-6xl mx-auto px-4 h-20 flex items-center justify-between gap-3">
+      <!-- Official Ubv Logo (Book + Tree + Leaves) -->
+      <div class="flex items-center gap-3">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 120" class="h-12 sm:h-14 w-auto block" role="img" aria-label="Ubv - Make yourself">
+          <!-- Outer Blue Book Covers -->
+          <path d="M 18 32 L 28 36 L 28 88 L 76 104 Q 44 96 18 92 Z" fill="#0088cc" />
+          <path d="M 146 32 L 136 36 L 136 88 L 88 104 Q 120 96 146 92 Z" fill="#0088cc" />
+          <!-- Inner Dark Olive-Grey Book Pages -->
+          <path d="M 31 26 L 40 30 L 40 82 L 77 100 Q 52 88 31 85 Z" fill="#46564d" />
+          <path d="M 133 26 L 124 30 L 124 82 L 87 100 Q 112 88 133 85 Z" fill="#46564d" />
+          <!-- Center Blue Book Pages -->
+          <path d="M 43 18 Q 66 24 82 36 L 82 96 Q 64 78 43 76 Z" fill="#0088cc" />
+          <path d="M 121 18 Q 98 24 82 36 L 82 96 Q 100 78 121 76 Z" fill="#0088cc" />
+          <!-- White Tree Trunk & Branches -->
+          <path d="M 78 96 Q 80 72 77 56 Q 68 46 56 42 Q 68 42 78 50 Q 81 38 82 28 Q 83 38 86 50 Q 96 42 108 42 Q 96 46 87 56 Q 84 72 86 96 Z" fill="#ffffff" />
+          <!-- White Leaves inside Blue Pages -->
+          <g fill="#ffffff">
+            <ellipse cx="64" cy="34" rx="5" ry="2.6" transform="rotate(-30 64 34)" />
+            <ellipse cx="55" cy="48" rx="5" ry="2.6" transform="rotate(-15 55 48)" />
+            <ellipse cx="68" cy="54" rx="4.5" ry="2.4" transform="rotate(20 68 54)" />
+            <ellipse cx="56" cy="63" rx="5" ry="2.6" transform="rotate(-25 56 63)" />
+            <ellipse cx="100" cy="34" rx="5" ry="2.6" transform="rotate(30 100 34)" />
+            <ellipse cx="109" cy="48" rx="5" ry="2.6" transform="rotate(15 109 48)" />
+            <ellipse cx="96" cy="54" rx="4.5" ry="2.4" transform="rotate(-20 96 54)" />
+            <ellipse cx="108" cy="63" rx="5" ry="2.6" transform="rotate(25 108 63)" />
+          </g>
+          <!-- Blue Leaves Crowning Above Book -->
+          <g fill="#0088cc">
+            <ellipse cx="82" cy="14" rx="3" ry="6" />
+            <ellipse cx="71" cy="18" rx="3" ry="5.5" transform="rotate(-25 71 18)" />
+            <ellipse cx="93" cy="18" rx="3" ry="5.5" transform="rotate(25 93 18)" />
+            <ellipse cx="60" cy="12" rx="2.8" ry="5.2" transform="rotate(-40 60 12)" />
+            <ellipse cx="104" cy="12" rx="2.8" ry="5.2" transform="rotate(40 104 12)" />
+          </g>
+          <!-- Ubv & Make yourself Typography -->
+          <text x="164" y="64" font-family="Heebo, sans-serif" font-weight="800" font-size="46" fill="#46564d" direction="ltr">Ubv</text>
+          <text x="164" y="92" font-family="Heebo, sans-serif" font-weight="500" font-size="23" fill="#0088cc" direction="ltr">Make yourself</text>
+        </svg>
+        <div class="hidden md:block border-r border-slate-200 pr-3">
+          <div id="header-title" class="font-bold text-sm text-ubvslate-800">מערכת נוכחות והחתמת מדריכים</div>
+          <div id="header-subtitle" class="text-xs text-slate-500">חישוב שכר אוטומטי לפי גיל • נסיעות נוער • דוחות אקסל</div>
+        </div>
+      </div>
+
+      <!-- Header Right Actions -->
+      <div id="header-actions" class="flex items-center gap-2"></div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main id="app-root" class="flex-1 max-w-6xl w-full mx-auto px-4 py-6">
+    <div class="flex flex-col items-center justify-center py-20 text-slate-400">
+      <div class="w-10 h-10 border-4 border-ubvblue-600 border-t-transparent rounded-full animate-spin mb-4"></div>
+      <p class="text-sm font-medium">טוען נתוני מערכת Ubv...</p>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-white border-t border-slate-200 py-4 mt-auto">
+    <div class="max-w-6xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-500 gap-2">
+      <div class="flex items-center gap-2">
+        <span id="sync-status-dot" class="w-2 h-2 rounded-full bg-emerald-500"></span>
+        <span id="sync-status-text">שמור ומסונכרן</span>
+      </div>
+      <div>Ubv - Make yourself • חישוב שכר מינימום לפי גיל, הפסקות נוער ונסיעות (50% הנחת נוער)</div>
+    </div>
+  </footer>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, setDoc, deleteDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // =========================================================================
+    // 1. CONSTANTS, PORTAL SEPARATION & AGE WAGE CALCULATOR
+    // =========================================================================
+    const STORAGE_KEY = 'ubv_attendance_system_v3';
+    const urlParams = new URLSearchParams(window.location.search);
+    const isAdminPortal = urlParams.get('admin') === '1' || window.location.hash === '#admin';
+
+    const DEFAULT_SETTINGS = {
+      managerPin: '1234',
+      breakThresholdHours: 6,
+      breakDeductionMinutes: 45,
+      maxDailyHours: 8,
+      youthTravelDiscountPercent: 50,
+      defaultDailyTravelFull: 12, // תעריף מלא יומי -> 6 ש"ח לאחר 50% הנחת נוער
+      accountingEmail: ''
+    };
+
+    const SEED_LOCATIONS = [
+      { id: 'loc-1', name: 'מרכז פלא - מדעים וטכנולוגיה', city: 'רחובות', lat: 31.8928, lng: 34.8113, radius: 200 },
+      { id: 'loc-2', name: 'מרכז עמית - אמנויות ויצירה', city: 'תל אביב', lat: 32.0853, lng: 34.7818, radius: 250 },
+      { id: 'loc-3', name: 'מתנ"ס קליין - ספורט ואתגר', city: 'חולון', lat: 32.0158, lng: 34.7874, radius: 200 }
+    ];
+
+    const SEED_INSTRUCTORS = [
+      { id: 'inst-1', name: 'נועה לוי', idNumber: '', pin: '1111', age: 15, phone: '050-1234567', hourlyWage: 30.00, dailyTravelFull: 12 },
+      { id: 'inst-2', name: 'עומר כהן', idNumber: '', pin: '2222', age: 17, phone: '052-2345678', hourlyWage: 33.00, dailyTravelFull: 12 },
+      { id: 'inst-3', name: 'מאיה אברהם', idNumber: '216789123', pin: '3333', age: 16, phone: '054-3456789', hourlyWage: 30.00, dailyTravelFull: 14 },
+      { id: 'inst-4', name: 'איתי מזרחי', idNumber: '', pin: '4444', age: 18, phone: '053-4567890', hourlyWage: 34.32, dailyTravelFull: 12 }
+    ];
+
+    function getSuggestedWageByAge(age) {
+      const n = parseInt(age, 10);
+      if (Number.isNaN(n) || n <= 16) return 30.00;
+      if (n < 18) return 33.00;
+      return 34.32;
+    }
+
+    function generateSeedShifts() {
+      const now = new Date();
+      const yyyy = now.getFullYear();
+      const mm = String(now.getMonth() + 1).padStart(2, '0');
+      const ddToday = String(now.getDate()).padStart(2, '0');
+      const yesterday = new Date(now);
+      yesterday.setDate(now.getDate() - 1);
+      const yStr = yesterday.toISOString().slice(0, 10);
+
+      return [
+        {
+          id: 'shift-seed-1',
+          instructorId: 'inst-1',
+          locationId: 'loc-1',
+          date: yStr,
+          clockIn: new Date(`${yStr}T08:00:00`).getTime(),
+          clockOut: new Date(`${yStr}T15:15:00`).getTime(),
+          gpsVerifiedIn: true,
+          gpsVerifiedOut: true,
+          notes: ''
+        },
+        {
+          id: 'shift-seed-2',
+          instructorId: 'inst-2',
+          locationId: 'loc-2',
+          date: yStr,
+          clockIn: new Date(`${yStr}T07:45:00`).getTime(),
+          clockOut: new Date(`${yStr}T16:30:00`).getTime(),
+          gpsVerifiedIn: true,
+          gpsVerifiedOut: true,
+          notes: 'הישארות לסגירת ציוד'
+        },
+        {
+          id: 'shift-seed-3',
+          instructorId: 'inst-3',
+          locationId: 'loc-3',
+          date: `${yyyy}-${mm}-${ddToday}`,
+          clockIn: Date.now() - (2 * 3600 * 1000 + 15 * 60 * 1000),
+          clockOut: null,
+          gpsVerifiedIn: true,
+          gpsVerifiedOut: null,
+          notes: ''
+        }
+      ];
+    }
+
+    const state = {
+      isAdminPortal,
+      mode: isAdminPortal ? 'manager' : 'instructor',
+      managerAuthenticated: false,
+      managerTab: 'overview',
+      hasUnsavedChanges: false,
+      lastSavedAt: null,
+      currentInstructor: null,
+      selectedLocationId: '',
+      gps: {
+        status: 'idle',
+        lat: null,
+        lng: null,
+        distance: null,
+        inRange: false,
+        errorMsg: '',
+        demoBypass: false
+      },
+      filters: {
+        month: new Date().toISOString().slice(0, 7),
+        locationId: 'all',
+        instructorId: 'all'
+      },
+      settings: { ...DEFAULT_SETTINGS },
+      locations: [],
+      instructors: [],
+      shifts: [],
+      useFirebase: false,
+      db: null,
+      appId: 'ubv-attendance-app',
+      userId: null
+    };
+
+    // Warn before leaving admin page if unsaved changes exist
+    window.addEventListener('beforeunload', (e) => {
+      if (state.isAdminPortal && state.hasUnsavedChanges) {
+        e.preventDefault();
+        e.returnValue = '';
+      }
+    });
+
+    // =========================================================================
+    // 2. PERSISTENCE ENGINE (LOCALSTORAGE + FIRESTORE)
+    // =========================================================================
+    function persistLocal(markSaved = false) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          settings: state.settings,
+          locations: state.locations,
+          instructors: state.instructors,
+          shifts: state.shifts,
+          selectedLocationId: state.selectedLocationId,
+          filters: state.filters
+        }));
+        if (markSaved) {
+          state.hasUnsavedChanges = false;
+          state.lastSavedAt = new Date().toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        }
+      } catch (err) {
+        console.warn('LocalStorage error:', err);
+      }
+    }
+
+    function loadLocal() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return false;
+        const data = JSON.parse(raw);
+        if (Array.isArray(data.locations)) state.locations = data.locations;
+        if (Array.isArray(data.instructors)) state.instructors = data.instructors;
+        if (Array.isArray(data.shifts)) state.shifts = data.shifts;
+        if (data.settings) state.settings = { ...DEFAULT_SETTINGS, ...data.settings };
+        if (data.selectedLocationId) state.selectedLocationId = data.selectedLocationId;
+        if (data.filters) state.filters = { ...state.filters, ...data.filters };
+        return true;
+      } catch (err) {
+        return false;
+      }
+    }
+
+    window.addEventListener('storage', (e) => {
+      if (e.key === STORAGE_KEY && e.newValue) {
+        loadLocal();
+        render();
+      }
+    });
+
+    window.saveAllChangesBeforeExit = async function() {
+      persistLocal(true);
+      if (state.useFirebase && state.db && state.userId) {
+        try {
+          await setDoc(doc(state.db, 'artifacts', state.appId, 'public', 'data', 'settings', 'config'), { id: 'config', ...state.settings }, { merge: true });
+          for (const loc of state.locations) await setDoc(doc(state.db, 'artifacts', state.appId, 'public', 'data', 'locations', loc.id), loc, { merge: true });
+          for (const inst of state.instructors) await setDoc(doc(state.db, 'artifacts', state.appId, 'public', 'data', 'instructors', inst.id), inst, { merge: true });
+          for (const sh of state.shifts) await setDoc(doc(state.db, 'artifacts', state.appId, 'public', 'data', 'shifts', sh.id), sh, { merge: true });
+        } catch (err) {
+          console.error('Cloud sync failed:', err);
+        }
+      }
+      updateSyncIndicator(state.useFirebase, `כל השינויים נשמרו (${state.lastSavedAt})`);
+      showToast('כל הנתונים נשמרו בהצלחה! ניתן לצאת בבטחה.', 'success');
+      render();
+    };
+
+    async function initStorage() {
+      const hadLocal = loadLocal();
+      if (!hadLocal) {
+        state.locations = [...SEED_LOCATIONS];
+        state.instructors = [...SEED_INSTRUCTORS];
+        state.shifts = generateSeedShifts();
+      }
+      if (!state.selectedLocationId && state.locations.length > 0) {
+        state.selectedLocationId = state.locations[0].id;
+      }
+      persistLocal(true);
+      render();
+
+      try {
+        if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+          const app = initializeApp(JSON.parse(__firebase_config));
+          const auth = getAuth(app);
+          const db = getFirestore(app);
+          state.appId = typeof __app_id !== 'undefined' ? __app_id : 'ubv-attendance-app';
+
+          if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+            await signInWithCustomToken(auth, __initial_auth_token);
+          } else {
+            await signInAnonymously(auth);
+          }
+
+          state.userId = auth.currentUser?.uid;
+          if (state.userId) {
+            state.db = db;
+            state.useFirebase = true;
+            updateSyncIndicator(true, 'מסונכרן לענן בזמן אמת');
+            setupFirestoreListeners();
+          }
+        }
+      } catch (err) {
+        console.warn('Running in local mode:', err);
+      }
+    }
+
+    function updateSyncIndicator(isCloud, text) {
+      const dot = document.getElementById('sync-status-dot');
+      const label = document.getElementById('sync-status-text');
+      if (dot && label) {
+        dot.className = `w-2 h-2 rounded-full ${isCloud ? 'bg-emerald-500' : 'bg-ubvblue-600'}`;
+        label.textContent = text;
+      }
+    }
+
+    function setupFirestoreListeners() {
+      const baseCol = (colName) => collection(state.db, 'artifacts', state.appId, 'public', 'data', colName);
+      onSnapshot(baseCol('locations'), (snap) => {
+        if (!snap.empty) { state.locations = snap.docs.map(d => ({ id: d.id, ...d.data() })); persistLocal(false); render(); }
+      });
+      onSnapshot(baseCol('instructors'), (snap) => {
+        if (!snap.empty) { state.instructors = snap.docs.map(d => ({ id: d.id, ...d.data() })); persistLocal(false); render(); }
+      });
+      onSnapshot(baseCol('shifts'), (snap) => {
+        if (!snap.empty) { state.shifts = snap.docs.map(d => ({ id: d.id, ...d.data() })); persistLocal(false); render(); }
+      });
+      onSnapshot(baseCol('settings'), (snap) => {
+        const cfg = snap.docs.find(d => d.id === 'config');
+        if (cfg) { state.settings = { ...DEFAULT_SETTINGS, ...cfg.data() }; persistLocal(false); render(); }
+      });
+    }
+
+    async function saveRecord(colName, item) {
+      if (colName === 'settings') {
+        state.settings = { ...state.settings, ...item };
+      } else {
+        const idx = state[colName].findIndex(x => x.id === item.id);
+        if (idx >= 0) state[colName][idx] = item;
+        else state[colName].push(item);
+      }
+      state.hasUnsavedChanges = true;
+      persistLocal(false);
+      render();
+
+      if (state.useFirebase && state.db && state.userId) {
+        try {
+          await setDoc(doc(state.db, 'artifacts', state.appId, 'public', 'data', colName, item.id), item, { merge: true });
+        } catch (err) { console.error(err); }
+      }
+    }
+
+    async function removeRecord(colName, id) {
+      state[colName] = state[colName].filter(x => x.id !== id);
+      state.hasUnsavedChanges = true;
+      persistLocal(false);
+      render();
+
+      if (state.useFirebase && state.db && state.userId) {
+        try {
+          await deleteDoc(doc(state.db, 'artifacts', state.appId, 'public', 'data', colName, id));
+        } catch (err) { console.error(err); }
+      }
+    }
+
+    // =========================================================================
+    // 3. HELPERS, NORMALIZATION & YOUTH COMPLIANCE
+    // =========================================================================
+    function normalizeDigits(str) {
+      if (!str) return '';
+      const arabicMap = { '٠':'0','١':'1','٢':'2','٣':'3','٤':'4','٥':'5','٦':'6','٧':'7','٨':'8','٩':'9' };
+      let clean = String(str).replace(/[٠-٩]/g, d => arabicMap[d]).replace(/[\s\-()]/g, '');
+      if (clean.startsWith('+972')) clean = '0' + clean.slice(4);
+      if (clean.startsWith('972') && clean.length >= 11) clean = '0' + clean.slice(3);
+      return clean;
+    }
+
+    function generateUniquePin(existingPinsSet) {
+      let pin = '';
+      let attempts = 0;
+      do {
+        pin = String(Math.floor(1000 + Math.random() * 9000));
+        attempts++;
+      } while (existingPinsSet.has(pin) && attempts < 200);
+      existingPinsSet.add(pin);
+      return pin;
+    }
+
+    function calculateDistanceMeters(lat1, lon1, lat2, lon2) {
+      const R = 6371e3;
+      const φ1 = lat1 * Math.PI / 180;
+      const φ2 = lat2 * Math.PI / 180;
+      const Δφ = (lat2 - lat1) * Math.PI / 180;
+      const Δλ = (lon2 - lon1) * Math.PI / 180;
+      const a = Math.sin(Δφ / 2) * Math.sin(Δφ / 2) + Math.cos(φ1) * Math.cos(φ2) * Math.sin(Δλ / 2) * Math.sin(Δλ / 2);
+      return Math.round(R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)));
+    }
+
+    function calculateShiftMetrics(shift, instOverride = null) {
+      const inst = instOverride || state.instructors.find(i => i.id === shift.instructorId) || { hourlyWage: 30, dailyTravelFull: 12 };
+      const endMs = shift.clockOut || Date.now();
+      const grossMs = Math.max(0, endMs - shift.clockIn);
+      const grossMinutes = Math.floor(grossMs / 60000);
+      const grossHours = grossMs / (1000 * 3600);
+
+      let breakMinutes = 0;
+      if (grossHours > state.settings.breakThresholdHours) {
+        breakMinutes = Number(state.settings.breakDeductionMinutes) || 45;
+      }
+
+      const netMinutes = Math.max(0, grossMinutes - breakMinutes);
+      const netHours = netMinutes / 60;
+      const wage = Number(inst.hourlyWage) || getSuggestedWageByAge(inst.age || 16);
+      const workPay = netHours * wage;
+
+      // Youth travel reimbursement (50% youth public transit discount)
+      const fullTravel = Number(inst.dailyTravelFull ?? state.settings.defaultDailyTravelFull) || 0;
+      const discountFactor = (100 - (Number(state.settings.youthTravelDiscountPercent) || 50)) / 100;
+      const travelPay = shift.clockOut ? (fullTravel * discountFactor) : 0;
+
+      const isOverDailyLimit = netHours > state.settings.maxDailyHours;
+      const isApproachingLimit = !isOverDailyLimit && netHours >= (state.settings.maxDailyHours - 0.5);
+
+      return {
+        grossMinutes,
+        grossHours,
+        breakMinutes,
+        netMinutes,
+        netHours,
+        wage,
+        workPay,
+        travelPay,
+        totalPay: workPay + travelPay,
+        isOverDailyLimit,
+        isApproachingLimit
+      };
+    }
+
+    function formatDuration(minutes) {
+      const hrs = Math.floor(minutes / 60);
+      const mins = minutes % 60;
+      return `${String(hrs).padStart(2, '0')}:${String(mins).padStart(2, '0')}`;
+    }
+
+    function formatTime(timestamp) {
+      if (!timestamp) return '--:--';
+      return new Date(timestamp).toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit' });
+    }
+
+    function formatDateHebrew(dateStr) {
+      if (!dateStr) return '';
+      const [y, m, d] = dateStr.split('-');
+      return `${d}/${m}/${y}`;
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      const colors = {
+        success: 'bg-emerald-600 text-white',
+        error: 'bg-rose-600 text-white',
+        warning: 'bg-amber-600 text-white',
+        info: 'bg-slate-800 text-white'
+      };
+      el.className = `${colors[type] || colors.info} px-4 py-3 rounded-xl shadow-lg text-sm font-medium flex items-center justify-between gap-3 transition-all duration-300 pointer-events-auto`;
+      el.innerHTML = `<span>${message}</span>`;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(-10px)';
+        setTimeout(() => el.remove(), 300);
+      }, 3500);
+    }
+
+    function getInstructorLink() {
+      const url = new URL(window.location.href);
+      url.searchParams.delete('admin');
+      url.hash = '';
+      return url.toString();
+    }
+
+    function getAdminLink() {
+      const url = new URL(window.location.href);
+      url.searchParams.set('admin', '1');
+      url.hash = '';
+      return url.toString();
+    }
+
+    window.copyUrlToClipboard = function(isAdmin) {
+      const link = isAdmin ? getAdminLink() : getInstructorLink();
+      const input = document.createElement('input');
+      input.value = link;
+      document.body.appendChild(input);
+      input.select();
+      document.execCommand('copy');
+      document.body.removeChild(input);
+      showToast(isAdmin ? 'קישור ממשק הניהול (?admin=1) הועתק!' : 'קישור ממשק המדריכים הועתק!', 'success');
+    };
+
+    // =========================================================================
+    // 4. GPS & INSTRUCTOR CLOCK IN / OUT
+    // =========================================================================
+    window.checkGPSLocation = function() {
+      const loc = state.locations.find(l => l.id === state.selectedLocationId);
+      if (!loc) return;
+      if (!navigator.geolocation) {
+        state.gps.status = 'error';
+        state.gps.errorMsg = 'הדפדפן אינו תומך ב-GPS.';
+        render();
+        return;
+      }
+      state.gps.status = 'loading';
+      render();
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          const dist = calculateDistanceMeters(pos.coords.latitude, pos.coords.longitude, loc.lat, loc.lng);
+          state.gps.status = 'success';
+          state.gps.lat = pos.coords.latitude;
+          state.gps.lng = pos.coords.longitude;
+          state.gps.distance = dist;
+          state.gps.inRange = dist <= loc.radius;
+          render();
+        },
+        () => {
+          state.gps.status = 'error';
+          state.gps.errorMsg = 'לא נקלט מיקום GPS. אשר הרשאת מיקום או הפעל מצב בדיקה.';
+          render();
+        },
+        { enableHighAccuracy: true, timeout: 10000 }
+      );
+    };
+
+    window.toggleDemoBypass = function() {
+      state.gps.demoBypass = !state.gps.demoBypass;
+      render();
+    };
+
+    window.onSelectLocationChange = function(locId) {
+      state.selectedLocationId = locId;
+      if (state.gps.status === 'success' && state.gps.lat) {
+        const loc = state.locations.find(l => l.id === locId);
+        if (loc) {
+          state.gps.distance = calculateDistanceMeters(state.gps.lat, state.gps.lng, loc.lat, loc.lng);
+          state.gps.inRange = state.gps.distance <= loc.radius;
+        }
+      }
+      render();
+    };
+
+    window.handleInstructorLogin = function(e) {
+      e.preventDefault();
+      loadLocal(); // Sync latest instructors added by manager
+      const raw = document.getElementById('instructor-login-input').value;
+      const clean = normalizeDigits(raw);
+      if (!clean) {
+        showToast('אנא הזן קוד אישי (4 ספרות) או מספר טלפון', 'warning');
+        return;
+      }
+
+      const found = state.instructors.find(i =>
+        normalizeDigits(i.pin) === clean ||
+        normalizeDigits(i.phone) === clean ||
+        (i.idNumber && normalizeDigits(i.idNumber) === clean)
+      );
+
+      if (!found) {
+        showToast('לא נמצא מדריך עם הקוד או הטלפון שהוזנו.', 'error');
+        return;
+      }
+
+      state.currentInstructor = found;
+      showToast(`שלום ${found.name}, התחברת בהצלחה!`, 'success');
+      if (!state.selectedLocationId && state.locations.length > 0) {
+        state.selectedLocationId = state.locations[0].id;
+      }
+      checkGPSLocation();
+      render();
+    };
+
+    window.handleInstructorLogout = function() {
+      state.currentInstructor = null;
+      state.gps.status = 'idle';
+      state.gps.demoBypass = false;
+      render();
+    };
+
+    window.handleClockIn = async function() {
+      const inst = state.currentInstructor;
+      const loc = state.locations.find(l => l.id === state.selectedLocationId);
+      if (!inst || !loc) return;
+
+      if (state.shifts.find(s => s.instructorId === inst.id && !s.clockOut)) {
+        showToast('כבר קיימת עבורך משמרת פעילה!', 'warning');
+        return;
+      }
+      if (!state.gps.inRange && !state.gps.demoBypass) {
+        showToast(`אינך בטווח המותר (${loc.radius} מטר) מהמוקד.`, 'error');
+        return;
+      }
+
+      const now = Date.now();
+      await saveRecord('shifts', {
+        id: 'shift-' + now,
+        instructorId: inst.id,
+        locationId: loc.id,
+        date: new Date(now).toISOString().slice(0, 10),
+        clockIn: now,
+        clockOut: null,
+        gpsVerifiedIn: state.gps.inRange,
+        gpsVerifiedOut: null,
+        notes: state.gps.demoBypass ? 'החתמה במצב בדיקה' : ''
+      });
+      showToast(`החתמת כניסה נרשמה במוקד ${loc.name}!`, 'success');
+    };
+
+    window.handleClockOut = async function() {
+      const inst = state.currentInstructor;
+      if (!inst) return;
+      const activeShift = state.shifts.find(s => s.instructorId === inst.id && !s.clockOut);
+      if (!activeShift) return;
+
+      if (!state.gps.inRange && !state.gps.demoBypass) {
+        showToast('יש להיות בתחום המוקד כדי להחתים יציאה.', 'error');
+        return;
+      }
+
+      await saveRecord('shifts', {
+        ...activeShift,
+        clockOut: Date.now(),
+        gpsVerifiedOut: state.gps.inRange
+      });
+      showToast('החתמת יציאה נרשמה בהצלחה!', 'success');
+    };
+
+    // =========================================================================
+    // 5. MANAGER AUTH, CRUD (WITH INSTRUCTOR AGE), EXCEL IMPORT/EXPORT & GMAIL
+    // =========================================================================
+    window.switchMode = function(newMode) {
+      if (!state.isAdminPortal && newMode === 'manager') return;
+      state.mode = newMode;
+      render();
+    };
+
+    window.handleManagerLogin = function(e) {
+      e.preventDefault();
+      const pin = document.getElementById('manager-pin-input').value.trim();
+      if (pin === state.settings.managerPin) {
+        state.managerAuthenticated = true;
+        showToast('התחברת לממשק הניהול של Ubv', 'success');
+        render();
+      } else {
+        showToast('קוד גישה שגוי', 'error');
+      }
+    };
+
+    window.setManagerTab = function(tab) {
+      state.managerTab = tab;
+      render();
+    };
+
+    window.updateFilter = function(key, val) {
+      state.filters[key] = val;
+      persistLocal(false);
+      render();
+    };
+
+    window.closeModal = function() {
+      const backdrop = document.getElementById('modal-backdrop');
+      backdrop.classList.add('hidden');
+      backdrop.classList.remove('flex');
+    };
+
+    function openModal(html) {
+      const backdrop = document.getElementById('modal-backdrop');
+      document.getElementById('modal-content').innerHTML = html;
+      backdrop.classList.remove('hidden');
+      backdrop.classList.add('flex');
+    }
+
+    // Dynamic wage update when instructor age changes
+    window.onInstructorAgeChange = function(ageVal) {
+      const suggested = getSuggestedWageByAge(ageVal);
+      const wageInput = document.getElementById('inst-wage');
+      const hintEl = document.getElementById('inst-age-hint');
+      if (wageInput) wageInput.value = suggested.toFixed(2);
+      if (hintEl) hintEl.textContent = `תעריף מומלץ לגיל ${ageVal}: ₪${suggested.toFixed(2)} לשעה (מתעדכן אוטומטית וניתן לעריכה ידנית)`;
+    };
+
+    window.openInstructorModal = function(instId = null) {
+      const existingPins = new Set(state.instructors.map(i => i.pin));
+      const defaultPin = generateUniquePin(existingPins);
+      const inst = instId
+        ? state.instructors.find(i => i.id === instId)
+        : { name: '', idNumber: '', pin: defaultPin, age: 16, phone: '', hourlyWage: 30.00, dailyTravelFull: state.settings.defaultDailyTravelFull };
+
+      const suggestedWage = getSuggestedWageByAge(inst.age || 16);
+
+      openModal(`
+        <div class="flex items-center justify-between mb-4 border-b border-slate-100 pb-3">
+          <h3 class="text-lg font-bold text-slate-900">${instId ? 'עריכת פרטי מדריך' : 'הוספת מדריך חדש'}</h3>
+          <button type="button" onclick="closeModal()" class="text-slate-400 hover:text-slate-600 p-1">✕</button>
+        </div>
+        <form onsubmit="saveInstructorForm(event, '${instId || ''}')" class="space-y-4">
+          <div>
+            <label class="block text-sm font-medium text-slate-700 mb-1">שם מלא <span class="text-rose-500">*</span></label>
+            <input type="text" id="inst-name" required value="${inst.name}" placeholder="שם פרטי ומשפחה" class="w-full px-3 py-2 border border-slate-300 rounded-xl focus:ring-2 focus:ring-ubvblue-600 outline-none">
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-sm font-medium text-slate-700 mb-1">טלפון נייד <span class="text-rose-500">*</span></label>
+              <input type="tel" id="inst-phone" required value="${inst.phone || ''}" placeholder="050-0000000" class="w-full px-3 py-2 border border-slate-300 rounded-xl focus:ring-2 focus:ring-ubvblue-600 outline-none">
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-slate-700 mb-1">קוד אישי (4 ספרות) <span class="text-rose-500">*</span></label>
+              <input type="text" id="inst-pin" required value="${inst.pin}" placeholder="1234" class="w-full px-3 py-2 border border-slate-300 rounded-xl font-mono font-bold focus:ring-2 focus:ring-ubvblue-600 outline-none">
+            </div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-3">
+            <div>
+              <label class="block text-sm font-medium text-slate-700 mb-1">גיל המדריך <span class="text-rose-500">*</span></label>
+              <input type="number" id="inst-age" required min="14" max="99" value="${inst.age || 16}" oninput="onInstructorAgeChange(this.value)"
+                class="w-full px-3 py-2 border border-slate-300 rounded-xl font-bold focus:ring-2 focus:ring-ubvblue-600 outline-none">
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-slate-700 mb-1">שכר שעתי (₪)</label>
+              <input type="number" step="0.01" id="inst-wage" required value="${inst.hourlyWage || suggestedWage}"
+                class="w-full px-3 py-2 border border-slate-300 rounded-xl focus:ring-2 focus:ring-ubvblue-600 outline-none">
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-slate-700 mb-1">נסיעות מלא (₪)</label>
+              <input type="number" step="0.5" id="inst-travel" value="${inst.dailyTravelFull ?? state.settings.defaultDailyTravelFull}"
+                class="w-full px-3 py-2 border border-slate-300 rounded-xl focus:ring-2 focus:ring-ubvblue-600 outline-none">
+            </div>
+          </div>
+
+          <div id="inst-age-hint" class="text-xs font-semibold text-ubvblue-800 bg-ubvblue-50 border border-ubvblue-200 px-3 py-2 rounded-xl">
+            תעריף מומלץ לגיל ${inst.age || 16}: ₪${suggestedWage.toFixed(2)} לשעה (מתעדכן אוטומטית עם שינוי הגיל)
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium text-slate-700 mb-1">מספר תעודת זהות <span class="text-xs text-slate-400">(שדה רשות - לא חובה)</span></label>
+            <input type="text" id="inst-idnum" value="${inst.idNumber || ''}" placeholder="אופציונלי" class="w-full px-3 py-2 border border-slate-300 rounded-xl focus:ring-2 focus:ring-ubvblue-600 outline-none">
+          </div>
+
+          <div class="flex justify-end gap-2 pt-3 border-t border-slate-100">
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl text-slate-600 hover:bg-slate-100 font-medium">ביטול</button>
+            <button type="submit" class="px-5 py-2 rounded-xl bg-ubvblue-600 hover:bg-ubvblue-700 text-white font-semibold shadow-xs">שמור מדריך</button>
+          </div>
+        </form>
+      `);
+    };
+
+    window.saveInstructorForm = async function(e, instId) {
+      e.preventDefault();
+      const phoneClean = normalizeDigits(document.getElementById('inst-phone').value);
+      if (!phoneClean) {
+        showToast('חובה להזין מספר טלפון תקין למדריך', 'error');
+        return;
+      }
+      const ageVal = parseInt(document.getElementById('inst-age').value, 10) || 16;
+      const item = {
+        id: instId || 'inst-' + Date.now(),
+        name: document.getElementById('inst-name').value.trim(),
+        phone: document.getElementById('inst-phone').value.trim(),
+        pin: normalizeDigits(document.getElementById('inst-pin').value) || '1111',
+        age: ageVal,
+        hourlyWage: parseFloat(document.getElementById('inst-wage').value) || getSuggestedWageByAge(ageVal),
+        dailyTravelFull: parseFloat(document.getElementById('inst-travel').value) || 0,
+        idNumber: document.getElementById('inst-idnum').value.trim()
+      };
+      await saveRecord('instructors', item);
+      closeModal();
+      showToast(`פרטי המדריך ${item.name} (גיל ${item.age}) נשמרו בהצלחה!`, 'success');
+    };
+
+    window.deleteInstructor = async function(instId) {
+      await removeRecord('instructors', instId);
+      showToast('המדריך הוסר מהמערכת', 'info');
+    };
+
+    // Location CRUD
+    window.openLocationModal = function(locId = null) {
+      const loc = locId ? state.locations.find(l => l.id === locId) : { name: '', city: '', lat: 31.8928, lng: 34.8113, radius: 200 };
+      openModal(`
+        <div class="flex items-center justify-between mb-4 border-b border-slate-100 pb-3">
+          <h3 class="text-lg font-bold text-slate-900">${locId ? 'עריכת מוקד פעילות' : 'הוספת מוקד פעילות חדש'}</h3>
+          <button type="button" onclick="closeModal()" class="text-slate-400 hover:text-slate-600 p-1">✕</button>
+        </div>
+        <form onsubmit="saveLocationForm(event, '${locId || ''}')" class="space-y-4">
+          <div>
+            <label class="block text-sm font-medium text-slate-700 mb-1">שם המוקד</label>
+            <input type="text" id="loc-name" required value="${loc.name}" class="w-full px-3 py-2 border border-slate-300 rounded-xl">
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-slate-700 mb-1">עיר</label>
+            <input type="text" id="loc-city" required value="${loc.city}" class="w-full px-3 py-2 border border-slate-300 rounded-xl">
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs text-slate-500 mb-1">קו רוחב (Lat)</label>
+              <input type="number" step="any" id="loc-lat" required value="${loc.lat}" class="w-full px-3 py-2 border border-slate-300 rounded-xl" dir="ltr">
+            </div>
+            <div>
+              <label class="block text-xs text-slate-500 mb-1">קו אורך (Lng)</label>
+              <input type="number" step="any" id="loc-lng" required value="${loc.lng}" class="w-full px-3 py-2 border border-slate-300 rounded-xl" dir="ltr">
+            </div>
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-slate-700 mb-1">רדיוס החתמה (במטרים)</label>
+            <input type="number" id="loc-radius" required min="20" max="2000" value="${loc.radius}" class="w-full px-3 py-2 border border-slate-300 rounded-xl">
+          </div>
+          <div class="flex justify-end gap-2 pt-3 border-t border-slate-100">
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl text-slate-600 hover:bg-slate-100 font-medium">ביטול</button>
+            <button type="submit" class="px-5 py-2 rounded-xl bg-ubvblue-600 hover:bg-ubvblue-700 text-white font-semibold">שמור מוקד</button>
+          </div>
+        </form>
+      `);
+    };
+
+    window.saveLocationForm = async function(e, locId) {
+      e.preventDefault();
+      await saveRecord('locations', {
+        id: locId || 'loc-' + Date.now(),
+        name: document.getElementById('loc-name').value.trim(),
+        city: document.getElementById('loc-city').value.trim(),
+        lat: parseFloat(document.getElementById('loc-lat').value),
+        lng: parseFloat(document.getElementById('loc-lng').value),
+        radius: parseInt(document.getElementById('loc-radius').value, 10)
+      });
+      closeModal();
+      showToast('המוקד נשמר בהצלחה', 'success');
+    };
+
+    window.deleteLocation = async function(locId) {
+      await removeRecord('locations', locId);
+      showToast('המוקד הוסר', 'info');
+    };
+
+    // Shift CRUD
+    window.openShiftModal = function(shiftId = null) {
+      const sh = shiftId ? state.shifts.find(s => s.id === shiftId) : {
+        instructorId: state.instructors[0]?.id || '',
+        locationId: state.locations[0]?.id || '',
+        date: new Date().toISOString().slice(0, 10),
+        clockIn: new Date().setHours(8, 0, 0, 0),
+        clockOut: new Date().setHours(14, 0, 0, 0),
+        notes: ''
+      };
+      const inStr = sh.clockIn ? new Date(sh.clockIn).toTimeString().slice(0, 5) : '08:00';
+      const outStr = sh.clockOut ? new Date(sh.clockOut).toTimeString().slice(0, 5) : '';
+
+      openModal(`
+        <div class="flex items-center justify-between mb-4 border-b border-slate-100 pb-3">
+          <h3 class="text-lg font-bold text-slate-900">${shiftId ? 'עריכת רישום נוכחות' : 'הוספת משמרת ידנית'}</h3>
+          <button type="button" onclick="closeModal()" class="text-slate-400 hover:text-slate-600 p-1">✕</button>
+        </div>
+        <form onsubmit="saveShiftForm(event, '${shiftId || ''}')" class="space-y-4">
+          <div>
+            <label class="block text-sm font-medium text-slate-700 mb-1">מדריך</label>
+            <select id="sh-inst" required class="w-full px-3 py-2 border border-slate-300 rounded-xl bg-white">
+              ${state.instructors.map(i => `<option value="${i.id}" ${i.id === sh.instructorId ? 'selected' : ''}>${i.name} (גיל ${i.age || 16})</option>`).join('')}
+            </select>
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-slate-700 mb-1">מוקד</label>
+            <select id="sh-loc" required class="w-full px-3 py-2 border border-slate-300 rounded-xl bg-white">
+              ${state.locations.map(l => `<option value="${l.id}" ${l.id === sh.locationId ? 'selected' : ''}>${l.city} - ${l.name}</option>`).join('')}
+            </select>
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-slate-700 mb-1">תאריך</label>
+            <input type="date" id="sh-date" required value="${sh.date}" class="w-full px-3 py-2 border border-slate-300 rounded-xl">
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-sm font-medium text-slate-700 mb-1">שעת כניסה</label>
+              <input type="time" id="sh-in" required value="${inStr}" class="w-full px-3 py-2 border border-slate-300 rounded-xl">
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-slate-700 mb-1">שעת יציאה</label>
+              <input type="time" id="sh-out" value="${outStr}" class="w-full px-3 py-2 border border-slate-300 rounded-xl">
+            </div>
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-slate-700 mb-1">הערה</label>
+            <input type="text" id="sh-notes" value="${sh.notes || ''}" class="w-full px-3 py-2 border border-slate-300 rounded-xl">
+          </div>
+          <div class="flex justify-end gap-2 pt-3 border-t border-slate-100">
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl text-slate-600 hover:bg-slate-100 font-medium">ביטול</button>
+            <button type="submit" class="px-5 py-2 rounded-xl bg-ubvblue-600 hover:bg-ubvblue-700 text-white font-semibold">שמור משמרת</button>
+          </div>
+        </form>
+      `);
+    };
+
+    window.saveShiftForm = async function(e, shiftId) {
+      e.preventDefault();
+      const dateStr = document.getElementById('sh-date').value;
+      const inTime = document.getElementById('sh-in').value;
+      const outTime = document.getElementById('sh-out').value;
+      const clockInMs = new Date(`${dateStr}T${inTime}:00`).getTime();
+      const clockOutMs = outTime ? new Date(`${dateStr}T${outTime}:00`).getTime() : null;
+
+      await saveRecord('shifts', {
+        id: shiftId || 'shift-' + Date.now(),
+        instructorId: document.getElementById('sh-inst').value,
+        locationId: document.getElementById('sh-loc').value,
+        date: dateStr,
+        clockIn: clockInMs,
+        clockOut: clockOutMs,
+        gpsVerifiedIn: false,
+        gpsVerifiedOut: false,
+        notes: document.getElementById('sh-notes').value.trim()
+      });
+      closeModal();
+      showToast('המשמרת נשמרה בהצלחה', 'success');
+    };
+
+    window.deleteShift = async function(shiftId) {
+      await removeRecord('shifts', shiftId);
+      showToast('המשמרת נמחקה', 'info');
+    };
+
+    window.saveSettingsForm = async function(e) {
+      e.preventDefault();
+      await saveRecord('settings', {
+        id: 'config',
+        managerPin: document.getElementById('cfg-pin').value.trim() || '1234',
+        breakThresholdHours: parseFloat(document.getElementById('cfg-threshold').value) || 6,
+        breakDeductionMinutes: parseInt(document.getElementById('cfg-break').value, 10) || 45,
+        maxDailyHours: parseFloat(document.getElementById('cfg-maxdaily').value) || 8,
+        youthTravelDiscountPercent: parseFloat(document.getElementById('cfg-travel-disc').value) || 50,
+        defaultDailyTravelFull: parseFloat(document.getElementById('cfg-travel-full').value) || 12,
+        accountingEmail: document.getElementById('cfg-acc-email').value.trim()
+      });
+      persistLocal(true);
+      showToast('הגדרות המערכת נשמרו!', 'success');
+    };
+
+    // =========================================================================
+    // 6. EXCEL IMPORT (WITH RANDOM 4-DIGIT PIN), PERSONAL EXPORT & GMAIL SEND
+    // =========================================================================
+    window.downloadInstructorImportTemplate = function() {
+      const wb = XLSX.utils.book_new();
+      wb.Workbook = { Views: [{ RTL: true }] };
+      const rows = [
+        ['שם מלא', 'טלפון נייד', 'גיל', 'תעודת זהות (רשות)', 'תעריף נסיעות מלא יומי (₪)'],
+        ['רועי דוד', '050-9876543', 16, '', 12],
+        ['שירה גולן', '052-8765432', 17, '218765432', 14]
+      ];
+      const ws = XLSX.utils.aoa_to_sheet(rows);
+      XLSX.utils.book_append_sheet(wb, ws, 'תבנית_מדריכים');
+      XLSX.writeFile(wb, 'Ubv_תבנית_העלאת_מדריכים.xlsx');
+    };
+
+    window.handleInstructorExcelUpload = function(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async (evt) => {
+        try {
+          const wb = XLSX.read(evt.target.result, { type: 'binary' });
+          const sheet = wb.Sheets[wb.SheetNames[0]];
+          const rows = XLSX.utils.sheet_to_json(sheet, { defval: '' });
+          const existingPins = new Set(state.instructors.map(i => i.pin));
+          let addedCount = 0;
+
+          for (const row of rows) {
+            const name = String(row['שם מלא'] || row['שם'] || row['name'] || '').trim();
+            const phone = String(row['טלפון נייד'] || row['טלפון'] || row['phone'] || '').trim();
+            if (!name || !phone) continue;
+
+            const age = parseInt(row['גיל'] || row['age'] || '16', 10) || 16;
+            const idNumber = String(row['תעודת זהות (רשות)'] || row['תעודת זהות'] || row['ת״ז'] || '').trim();
+            const travelFull = parseFloat(row['תעריף נסיעות מלא יומי (₪)'] || row['נסיעות'] || state.settings.defaultDailyTravelFull) || 12;
+            const randomPin = generateUniquePin(existingPins);
+
+            await saveRecord('instructors', {
+              id: 'inst-' + Date.now() + '-' + addedCount,
+              name,
+              phone,
+              pin: randomPin,
+              age,
+              hourlyWage: getSuggestedWageByAge(age),
+              dailyTravelFull: travelFull,
+              idNumber
+            });
+            addedCount++;
+          }
+          e.target.value = '';
+          showToast(`יובאו ${addedCount} מדריכים בהצלחה עם קוד אישי אקראי בן 4 ספרות!`, 'success');
+        } catch (err) {
+          showToast('שגיאה בקריאת קובץ האקסל. ודא שהעמודות תואמות לתבנית.', 'error');
+        }
+      };
+      reader.readAsBinaryString(file);
+    };
+
+    window.exportIndividualInstructorExcel = function(instId) {
+      const inst = state.instructors.find(i => i.id === instId);
+      if (!inst) return;
+      const instShifts = state.shifts
+        .filter(s => s.instructorId === instId && (!state.filters.month || s.date.startsWith(state.filters.month)))
+        .sort((a, b) => a.date.localeCompare(b.date));
+
+      const wb = XLSX.utils.book_new();
+      wb.Workbook = { Views: [{ RTL: true }] };
+      const headers = ['שם מדריך', 'גיל', 'תאריך', 'מוקד', 'כניסה', 'יציאה', 'ניכוי הפסקה (דק׳)', 'שעות נטו', 'תעריף שעתי (₪)', 'שכר עבודה (₪)', 'החזר נסיעות נוער 50% (₪)', 'סה״כ לתשלום (₪)'];
+      const rows = instShifts.map(sh => {
+        const loc = state.locations.find(l => l.id === sh.locationId)?.name || 'מוקד';
+        const m = calculateShiftMetrics(sh, inst);
+        return [
+          inst.name,
+          inst.age || 16,
+          formatDateHebrew(sh.date),
+          loc,
+          formatTime(sh.clockIn),
+          sh.clockOut ? formatTime(sh.clockOut) : 'פעיל',
+          m.breakMinutes,
+          Number(m.netHours.toFixed(2)),
+          Number(m.wage.toFixed(2)),
+          Number(m.workPay.toFixed(2)),
+          Number(m.travelPay.toFixed(2)),
+          Number(m.totalPay.toFixed(2))
+        ];
+      });
+      const ws = XLSX.utils.aoa_to_sheet([headers, ...rows]);
+      XLSX.utils.book_append_sheet(wb, ws, 'דוח_אישי');
+      XLSX.writeFile(wb, `Ubv_דוח_אישי_${inst.name}_${state.filters.month || 'כללי'}.xlsx`);
+      showToast(`דוח אקסל אישי עבור ${inst.name} הורד בהצלחה!`, 'success');
+    };
+
+    window.exportAllShiftsExcel = function() {
+      const filtered = getFilteredShifts();
+      if (filtered.length === 0) {
+        showToast('אין רשומות לייצוא בחתך שנבחר', 'warning');
+        return;
+      }
+      const wb = XLSX.utils.book_new();
+      wb.Workbook = { Views: [{ RTL: true }] };
+      const headers = ['תאריך', 'שם מדריך', 'גיל', 'טלפון', 'תעודת זהות', 'מוקד', 'כניסה', 'יציאה', 'הפסקה (דק׳)', 'שעות נטו', 'תעריף שעתי (₪)', 'נסיעות נוער (₪)', 'סה״כ לתשלום (₪)'];
+      const rows = filtered.map(sh => {
+        const inst = state.instructors.find(i => i.id === sh.instructorId) || { name: 'לא ידוע', age: '', phone: '', idNumber: '' };
+        const loc = state.locations.find(l => l.id === sh.locationId)?.name || '';
+        const m = calculateShiftMetrics(sh, inst);
+        return [
+          formatDateHebrew(sh.date),
+          inst.name,
+          inst.age || '',
+          inst.phone || '',
+          inst.idNumber || '',
+          loc,
+          formatTime(sh.clockIn),
+          sh.clockOut ? formatTime(sh.clockOut) : 'פעיל',
+          m.breakMinutes,
+          Number(m.netHours.toFixed(2)),
+          Number(m.wage.toFixed(2)),
+          Number(m.travelPay.toFixed(2)),
+          Number(m.totalPay.toFixed(2))
+        ];
+      });
+      const ws = XLSX.utils.aoa_to_sheet([headers, ...rows]);
+      XLSX.utils.book_append_sheet(wb, ws, 'דוח_נוכחות_ושכר');
+      XLSX.writeFile(wb, `Ubv_דוח_נוכחות_כללי_${state.filters.month || 'כללי'}.xlsx`);
+      showToast('דוח אקסל כללי הורד בהצלחה!', 'success');
+    };
+
+    window.sendInstructorEmailViaGmail = function(instId) {
+      const inst = state.instructors.find(i => i.id === instId);
+      if (!inst) return;
+      const subject = `Ubv - Make yourself | פרטי ההתחברות שלך למערכת הנוכחות`;
+      const body = [
+        `שלום ${inst.name},`,
+        ``,
+        `להלן פרטי ההתחברות האישיים שלך להחתמת נוכחות ב-Ubv:`,
+        `• קישור להחתמה: ${getInstructorLink()}`,
+        `• קוד אישי (4 ספרות): ${inst.pin}`,
+        `• או התחברות עם מספר הטלפון שלך: ${inst.phone}`,
+        ``,
+        `בהצלחה!`,
+        `צוות Ubv - Make yourself`
+      ].join('\n');
+      window.open(`https://mail.google.com/mail/?view=cm&fs=1&su=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`, '_blank', 'noopener');
+    };
+
+    window.sendPayrollReportViaGmail = function() {
+      const filtered = getFilteredShifts();
+      const month = state.filters.month || 'כללי';
+      const to = state.settings.accountingEmail || '';
+      const subject = `Ubv - Make yourself | סיכום שעות ושכר מדריכים לחודש ${month}`;
+      const body = [
+        `שלום רב,`,
+        ``,
+        `מצורף סיכום נוכחות ושכר מדריכים של Ubv לחודש ${month} (סה״כ ${filtered.length} משמרות).`,
+        ``,
+        `בברכה,`,
+        `Ubv - Make yourself`
+      ].join('\n');
+      window.open(`https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(to)}&su=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`, '_blank', 'noopener');
+    };
+
+    function getFilteredShifts() {
+      return state.shifts
+        .filter(sh => {
+          if (state.filters.month && !sh.date.startsWith(state.filters.month)) return false;
+          if (state.filters.locationId !== 'all' && sh.locationId !== state.filters.locationId) return false;
+          if (state.filters.instructorId !== 'all' && sh.instructorId !== state.filters.instructorId) return false;
+          return true;
+        })
+        .sort((a, b) => b.clockIn - a.clockIn);
+    }
+
+    // =========================================================================
+    // 7. UI RENDERING
+    // =========================================================================
+    function renderHeaderActions() {
+      const actionsEl = document.getElementById('header-actions');
+      if (!actionsEl) return;
+
+      if (!state.isAdminPortal) {
+        actionsEl.innerHTML = `<span class="text-xs font-bold bg-ubvblue-50 text-ubvblue-700 border border-ubvblue-200 px-3 py-1.5 rounded-xl">ממשק מדריך</span>`;
+        return;
+      }
+
+      actionsEl.innerHTML = `
+        <button type="button" onclick="saveAllChangesBeforeExit()"
+          class="px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-1.5 shadow-xs
+          ${state.hasUnsavedChanges ? 'bg-amber-500 hover:bg-amber-600 text-white animate-pulse' : 'bg-ubvblue-600 hover:bg-ubvblue-700 text-white'}">
+          <span>💾</span>
+          <span>${state.hasUnsavedChanges ? 'שמור שינויים לפני יציאה' : 'נשמר'}</span>
+        </button>
+      `;
+    }
+
+    function render() {
+      renderHeaderActions();
+      const root = document.getElementById('app-root');
+      if (!root) return;
+
+      if (!state.isAdminPortal) {
+        root.innerHTML = renderInstructorMode();
+      } else {
+        root.innerHTML = state.managerAuthenticated ? renderManagerDashboard() : renderManagerLogin();
+      }
+    }
+
+    function renderInstructorMode() {
+      if (!state.currentInstructor) {
+        return `
+          <div class="max-w-md mx-auto mt-6">
+            <div class="bg-white rounded-3xl shadow-sm border border-slate-200 p-6 sm:p-8">
+              <div class="text-center mb-6">
+                <h2 class="text-2xl font-extrabold text-ubvslate-800">כניסת מדריך/ה</h2>
+                <p class="text-sm text-slate-500 mt-1">הזן קוד אישי (4 ספרות) או מספר טלפון להחתמת נוכחות</p>
+              </div>
+              <form onsubmit="handleInstructorLogin(event)" class="space-y-4">
+                <div>
+                  <label class="block text-sm font-semibold text-slate-700 mb-1.5">קוד אישי או מספר טלפון</label>
+                  <input type="text" id="instructor-login-input" inputmode="tel" required placeholder="קוד 4 ספרות או 050-0000000"
+                    class="w-full px-4 py-3.5 text-lg text-center tracking-wider font-semibold border border-slate-300 rounded-2xl focus:ring-2 focus:ring-ubvblue-600 outline-none">
+                </div>
+                <button type="submit" class="w-full py-3.5 bg-ubvblue-600 hover:bg-ubvblue-700 text-white font-bold rounded-2xl shadow-md transition">
+                  המשך להחתמה
+                </button>
+              </form>
+            </div>
+          </div>
+        `;
+      }
+
+      const inst = state.currentInstructor;
+      const activeShift = state.shifts.find(s => s.instructorId === inst.id && !s.clockOut);
+      const selectedLoc = state.locations.find(l => l.id === (activeShift ? activeShift.locationId : state.selectedLocationId));
+      const canClock = state.gps.inRange || state.gps.demoBypass;
+
+      return `
+        <div class="max-w-xl mx-auto space-y-5">
+          <div class="bg-white rounded-2xl p-4 shadow-xs border border-slate-200 flex items-center justify-between">
+            <div>
+              <h2 class="font-bold text-slate-900">שלום, ${inst.name}</h2>
+              <p class="text-xs text-slate-500">גיל ${inst.age || 16} • תעריף: ₪${Number(inst.hourlyWage).toFixed(2)}/שעה</p>
+            </div>
+            <button type="button" onclick="handleInstructorLogout()" class="text-xs font-semibold text-slate-500 hover:text-rose-600 bg-slate-100 px-3 py-2 rounded-xl">
+              התנתק
+            </button>
+          </div>
+
+          <div class="bg-white rounded-3xl p-6 shadow-xs border border-slate-200 space-y-5">
+            <div class="text-center">
+              <div id="live-digital-clock" class="text-4xl font-black text-slate-900 tabular-nums">
+                ${new Date().toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit', second: '2-digit' })}
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-sm font-semibold text-slate-700 mb-1.5">מוקד פעילות</label>
+              <select onchange="onSelectLocationChange(this.value)" ${activeShift ? 'disabled' : ''} class="w-full px-4 py-3 rounded-xl border border-slate-300 bg-slate-50 font-medium">
+                ${state.locations.map(l => `<option value="${l.id}" ${(activeShift ? activeShift.locationId : state.selectedLocationId) === l.id ? 'selected' : ''}>${l.city} - ${l.name}</option>`).join('')}
+              </select>
+            </div>
+
+            <div class="rounded-2xl p-4 border ${canClock ? 'bg-emerald-50 border-emerald-200' : 'bg-amber-50 border-amber-200'}">
+              <div class="flex items-center justify-between">
+                <div class="text-xs font-bold ${canClock ? 'text-emerald-900' : 'text-amber-900'}">
+                  ${state.gps.demoBypass ? 'מצב בדיקה פעיל' : state.gps.inRange ? 'מיקום GPS תקין בתחום המוקד' : state.gps.errorMsg || 'נדרש אימות מיקום GPS'}
+                </div>
+                <button type="button" onclick="checkGPSLocation()" class="text-xs font-semibold bg-white border px-3 py-1.5 rounded-xl">רענן GPS</button>
+              </div>
+              <div class="mt-2 pt-2 border-t border-slate-200/60 flex justify-between text-xs">
+                <span class="text-slate-500">בדיקת מערכת מרחוק?</span>
+                <button type="button" onclick="toggleDemoBypass()" class="font-semibold underline text-ubvblue-700">${state.gps.demoBypass ? 'בטל עקיפה' : 'עקיפת GPS לבדיקה'}</button>
+              </div>
+            </div>
+
+            ${activeShift ? `
+              <button type="button" onclick="handleClockOut()" ${!canClock ? 'disabled' : ''} class="w-full py-4 rounded-2xl font-extrabold text-lg text-white ${canClock ? 'bg-rose-600 hover:bg-rose-700' : 'bg-slate-300'}">
+                החתמת יציאה וסיום משמרת
+              </button>
+            ` : `
+              <button type="button" onclick="handleClockIn()" ${!canClock ? 'disabled' : ''} class="w-full py-4 rounded-2xl font-extrabold text-lg text-white ${canClock ? 'bg-ubvblue-600 hover:bg-ubvblue-700' : 'bg-slate-300'}">
+                החתמת כניסה למשמרת
+              </button>
+            `}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderManagerLogin() {
+      return `
+        <div class="max-w-md mx-auto mt-8">
+          <div class="bg-white rounded-3xl shadow-sm border border-slate-200 p-6 sm:p-8">
+            <div class="text-center mb-6">
+              <h2 class="text-2xl font-bold text-ubvslate-800">כניסת מנהל – Ubv</h2>
+              <p class="text-sm text-slate-500 mt-1">לוח בקרה, ניהול מדריכים, דוחות אקסל ושליחה במייל</p>
+            </div>
+            <form onsubmit="handleManagerLogin(event)" class="space-y-4">
+              <input type="password" id="manager-pin-input" inputmode="numeric" required placeholder="••••"
+                class="w-full px-4 py-3.5 text-center text-2xl tracking-widest font-bold border border-slate-300 rounded-2xl">
+              <button type="submit" class="w-full py-3.5 bg-ubvslate-800 hover:bg-ubvslate-900 text-white font-bold rounded-2xl">
+                כניסה לניהול
+              </button>
+            </form>
+            <p class="text-xs text-center text-slate-400 mt-4">קוד PIN ברירת מחדל: <strong>1234</strong></p>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderManagerDashboard() {
+      const activeShifts = state.shifts.filter(s => !s.clockOut);
+      const filteredShifts = getFilteredShifts();
+
+      return `
+        <div class="space-y-6">
+          <!-- Separated Links Bar -->
+          <div class="bg-ubvslate-800 text-white rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <div class="text-xs text-ubvblue-200 font-bold">Ubv - Make yourself • הפרדת ממשקים</div>
+              <div class="text-sm mt-0.5">המדריכים רואים רק את מסך ההחתמה, ולוח הבקרה זמין רק בקישור הניהול.</div>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" onclick="copyUrlToClipboard(false)" class="px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-xs font-bold">📋 קישור למדריכים</button>
+              <button type="button" onclick="copyUrlToClipboard(true)" class="px-3 py-1.5 rounded-xl bg-ubvblue-600 hover:bg-ubvblue-500 text-xs font-bold">🔐 קישור לניהול</button>
+            </div>
+          </div>
+
+          <!-- Tabs -->
+          <div class="flex overflow-x-auto gap-2 pb-1 border-b border-slate-200">
+            ${[
+              { id: 'overview', label: `במשמרת כעת (${activeShifts.length})` },
+              { id: 'logs', label: 'יומן נוכחות ואקסל' },
+              { id: 'instructors', label: `מדריכים (${state.instructors.length})` },
+              { id: 'locations', label: 'מוקדים' },
+              { id: 'settings', label: 'הגדרות' }
+            ].map(t => `
+              <button type="button" onclick="setManagerTab('${t.id}')"
+                class="px-4 py-2.5 rounded-t-xl text-sm font-bold whitespace-nowrap border-b-2
+                ${state.managerTab === t.id ? 'border-ubvblue-600 text-ubvblue-700 bg-white' : 'border-transparent text-slate-500'}">
+                ${t.label}
+              </button>
+            `).join('')}
+          </div>
+
+          <div>
+            ${state.managerTab === 'overview' ? renderManagerOverview(activeShifts) :
+              state.managerTab === 'logs' ? renderManagerLogs(filteredShifts) :
+              state.managerTab === 'instructors' ? renderManagerInstructors() :
+              state.managerTab === 'locations' ? renderManagerLocations() :
+              renderManagerSettings()}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderManagerOverview(activeShifts) {
+      return `
+        <div class="bg-white rounded-3xl p-6 border border-slate-200 space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="text-lg font-bold text-slate-900">מדריכים במשמרת כעת</h3>
+            <button type="button" onclick="openShiftModal()" class="bg-ubvblue-600 text-white text-xs sm:text-sm font-bold px-3.5 py-2 rounded-xl">+ הוסף משמרת</button>
+          </div>
+          ${activeShifts.length === 0 ? `<p class="text-sm text-slate-400 py-6 text-center">אין מדריכים במשמרת פעילה כרגע.</p>` : `
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              ${activeShifts.map(sh => {
+                const inst = state.instructors.find(i => i.id === sh.instructorId) || { name: 'מדריך', age: 16 };
+                const loc = state.locations.find(l => l.id === sh.locationId) || { name: 'מוקד', city: '' };
+                const m = calculateShiftMetrics(sh, inst);
+                return `
+                  <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50 flex items-center justify-between">
+                    <div>
+                      <div class="font-bold text-slate-900">${inst.name} <span class="text-xs font-normal text-slate-500">(גיל ${inst.age || 16})</span></div>
+                      <div class="text-xs text-slate-500 mt-1">${loc.city} - ${loc.name} • כניסה: ${formatTime(sh.clockIn)} (${formatDuration(m.grossMinutes)})</div>
+                    </div>
+                    <button type="button" onclick="openShiftModal('${sh.id}')" class="text-xs bg-white border px-3 py-2 rounded-xl font-semibold">ערוך</button>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    function renderManagerLogs(filteredShifts) {
+      return `
+        <div class="bg-white rounded-3xl p-6 border border-slate-200 space-y-5">
+          <div class="flex flex-wrap items-end justify-between gap-3 pb-4 border-b border-slate-100">
+            <div class="flex flex-wrap gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-500 mb-1">חודש</label>
+                <input type="month" value="${state.filters.month}" onchange="updateFilter('month', this.value)" class="px-3 py-2 text-sm border rounded-xl">
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-500 mb-1">מדריך</label>
+                <select onchange="updateFilter('instructorId', this.value)" class="px-3 py-2 text-sm border rounded-xl">
+                  <option value="all">כל המדריכים</option>
+                  ${state.instructors.map(i => `<option value="${i.id}" ${state.filters.instructorId === i.id ? 'selected' : ''}>${i.name}</option>`).join('')}
+                </select>
+              </div>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" onclick="exportAllShiftsExcel()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold">📊 ייצוא אקסל כללי</button>
+              <button type="button" onclick="sendPayrollReportViaGmail()" class="px-4 py-2.5 rounded-xl bg-ubvblue-600 hover:bg-ubvblue-700 text-white text-xs sm:text-sm font-bold">✉️ שלח דוח מה-Gmail</button>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-right border-collapse">
+              <thead>
+                <tr class="border-b text-xs font-bold text-slate-500 bg-slate-50">
+                  <th class="py-3 px-3">תאריך</th>
+                  <th class="py-3 px-3">מדריך (גיל)</th>
+                  <th class="py-3 px-3">מוקד</th>
+                  <th class="py-3 px-3">שעות</th>
+                  <th class="py-3 px-3">נטו</th>
+                  <th class="py-3 px-3">נסיעות נוער</th>
+                  <th class="py-3 px-3">סה״כ שכר</th>
+                  <th class="py-3 px-3">פעולות</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y text-sm">
+                ${filteredShifts.map(sh => {
+                  const inst = state.instructors.find(i => i.id === sh.instructorId) || { name: 'לא ידוע', age: 16 };
+                  const loc = state.locations.find(l => l.id === sh.locationId) || { name: '' };
+                  const m = calculateShiftMetrics(sh, inst);
+                  return `
+                    <tr>
+                      <td class="py-3 px-3">${formatDateHebrew(sh.date)}</td>
+                      <td class="py-3 px-3 font-bold">${inst.name} <span class="text-xs font-normal text-slate-500">(${inst.age || 16})</span></td>
+                      <td class="py-3 px-3 text-slate-600">${loc.name}</td>
+                      <td class="py-3 px-3 tabular-nums">${formatTime(sh.clockIn)} - ${sh.clockOut ? formatTime(sh.clockOut) : 'פעיל'}</td>
+                      <td class="py-3 px-3 font-bold">${m.netHours.toFixed(2)} ש׳</td>
+                      <td class="py-3 px-3">₪${m.travelPay.toFixed(2)}</td>
+                      <td class="py-3 px-3 font-extrabold text-ubvblue-700">₪${m.totalPay.toFixed(2)}</td>
+                      <td class="py-3 px-3">
+                        <button type="button" onclick="openShiftModal('${sh.id}')" class="text-xs text-ubvblue-600 font-bold ml-2">ערוך</button>
+                        <button type="button" onclick="deleteShift('${sh.id}')" class="text-xs text-rose-500">מחק</button>
+                      </td>
+                    </tr>
+                  `;
+                }).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderManagerInstructors() {
+      return `
+        <div class="bg-white rounded-3xl p-6 border border-slate-200 space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h3 class="text-lg font-bold text-slate-900">ניהול מדריכים – Ubv</h3>
+              <p class="text-xs text-slate-500">הזנת גיל המדריך לחישוב שכר אוטומטי • טלפון חובה • ת״ז רשות • העלאת אקסל עם קוד אקראי</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" onclick="downloadInstructorImportTemplate()" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold hover:bg-slate-50">
+                📥 תבנית אקסל
+              </button>
+              <label class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold cursor-pointer">
+                📤 העלאת אקסל מדריכים
+                <input type="file" accept=".xlsx,.xls,.csv" onchange="handleInstructorExcelUpload(event)" class="hidden">
+              </label>
+              <button type="button" onclick="openInstructorModal()" class="px-4 py-2 rounded-xl bg-ubvblue-600 hover:bg-ubvblue-700 text-white text-xs sm:text-sm font-bold">
+                + הוסף מדריך
+              </button>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-right border-collapse">
+              <thead>
+                <tr class="border-b text-xs font-bold text-slate-500 bg-slate-50">
+                  <th class="py-3 px-3">שם מלא</th>
+                  <th class="py-3 px-3">גיל</th>
+                  <th class="py-3 px-3">קוד אישי</th>
+                  <th class="py-3 px-3">טלפון</th>
+                  <th class="py-3 px-3">ת״ז (רשות)</th>
+                  <th class="py-3 px-3">שכר שעתי</th>
+                  <th class="py-3 px-3">אקסל אישי ומייל</th>
+                  <th class="py-3 px-3">פעולות</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y text-sm">
+                ${state.instructors.map(inst => `
+                  <tr>
+                    <td class="py-3 px-3 font-bold text-slate-900">${inst.name}</td>
+                    <td class="py-3 px-3"><span class="bg-ubvblue-50 text-ubvblue-800 font-bold px-2 py-0.5 rounded-lg text-xs">גיל ${inst.age || 16}</span></td>
+                    <td class="py-3 px-3"><span class="bg-slate-100 px-2 py-0.5 rounded font-mono font-bold text-xs">${inst.pin}</span></td>
+                    <td class="py-3 px-3">${inst.phone || '—'}</td>
+                    <td class="py-3 px-3 text-slate-400">${inst.idNumber || 'לא הוזן'}</td>
+                    <td class="py-3 px-3 font-semibold">₪${Number(inst.hourlyWage).toFixed(2)}</td>
+                    <td class="py-3 px-3 whitespace-nowrap">
+                      <div class="flex items-center gap-1.5">
+                        <button type="button" onclick="exportIndividualInstructorExcel('${inst.id}')" class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold hover:bg-emerald-100">
+                          📊 אקסל אישי
+                        </button>
+                        <button type="button" onclick="sendInstructorEmailViaGmail('${inst.id}')" class="px-2.5 py-1 rounded-lg bg-ubvblue-50 text-ubvblue-700 border border-ubvblue-200 text-xs font-bold hover:bg-ubvblue-100">
+                          ✉️ מייל
+                        </button>
+                      </div>
+                    </td>
+                    <td class="py-3 px-3 whitespace-nowrap">
+                      <button type="button" onclick="openInstructorModal('${inst.id}')" class="text-xs font-bold text-ubvblue-600 ml-2">ערוך</button>
+                      <button type="button" onclick="deleteInstructor('${inst.id}')" class="text-xs text-rose-500">מחק</button>
+                    </td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderManagerLocations() {
+      return `
+        <div class="bg-white rounded-3xl p-6 border border-slate-200 space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="text-lg font-bold text-slate-900">מוקדי פעילות</h3>
+            <button type="button" onclick="openLocationModal()" class="bg-ubvblue-600 text-white text-sm font-bold px-4 py-2 rounded-xl">+ הוסף מוקד</button>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            ${state.locations.map(loc => `
+              <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50 flex justify-between items-center">
+                <div>
+                  <div class="font-bold text-slate-900">${loc.city} - ${loc.name}</div>
+                  <div class="text-xs text-slate-500">רדיוס: ${loc.radius} מ׳</div>
+                </div>
+                <div class="flex gap-2">
+                  <button type="button" onclick="openLocationModal('${loc.id}')" class="text-xs font-bold text-ubvblue-600">ערוך</button>
+                  <button type="button" onclick="deleteLocation('${loc.id}')" class="text-xs text-rose-500">הסר</button>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderManagerSettings() {
+      return `
+        <div class="max-w-xl bg-white rounded-3xl p-6 border border-slate-200">
+          <h3 class="text-lg font-bold text-slate-900 mb-4">הגדרות מערכת Ubv</h3>
+          <form onsubmit="saveSettingsForm(event)" class="space-y-4">
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">קוד PIN לניהול</label>
+                <input type="text" id="cfg-pin" required value="${state.settings.managerPin}" class="w-full px-3 py-2 border rounded-xl font-mono">
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">מייל הנהלת חשבונות</label>
+                <input type="email" id="cfg-acc-email" value="${state.settings.accountingEmail || ''}" placeholder="payroll@ubv.co.il" class="w-full px-3 py-2 border rounded-xl">
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">תעריף נסיעות מלא יומי (₪)</label>
+                <input type="number" step="0.5" id="cfg-travel-full" value="${state.settings.defaultDailyTravelFull}" class="w-full px-3 py-2 border rounded-xl">
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">אחוז הנחת נוער בנסיעות (%)</label>
+                <input type="number" id="cfg-travel-disc" value="${state.settings.youthTravelDiscountPercent}" class="w-full px-3 py-2 border rounded-xl">
+              </div>
+            </div>
+            <div class="grid grid-cols-3 gap-3">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">סף הפסקה (שעות)</label>
+                <input type="number" step="0.5" id="cfg-threshold" value="${state.settings.breakThresholdHours}" class="w-full px-3 py-2 border rounded-xl">
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">ניכוי הפסקה (דק׳)</label>
+                <input type="number" id="cfg-break" value="${state.settings.breakDeductionMinutes}" class="w-full px-3 py-2 border rounded-xl">
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">מקסימום שעות יומי</label>
+                <input type="number" step="0.5" id="cfg-maxdaily" value="${state.settings.maxDailyHours}" class="w-full px-3 py-2 border rounded-xl">
+              </div>
+            </div>
+            <button type="submit" class="px-6 py-2.5 bg-ubvblue-600 text-white font-bold rounded-xl">שמור הגדרות</button>
+          </form>
+        </div>
+      `;
+    }
+
+    setInterval(() => {
+      const clockEl = document.getElementById('live-digital-clock');
+      if (clockEl) clockEl.textContent = new Date().toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    }, 1000);
+
+    window.addEventListener('DOMContentLoaded', initStorage);
+  </script>
+</body>
+</html>
